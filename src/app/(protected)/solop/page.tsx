@@ -1,13 +1,15 @@
 import { createClient } from "@/lib/supabase/server";
-import type { KeyResult, ProyectoSolop } from "@/lib/types";
+import type { HitoKr, KeyResult, ProyectoSolop } from "@/lib/types";
 import { SolopClient } from "@/components/SolopClient";
 
 export default async function SolopPage() {
   const supabase = await createClient();
 
+  // Los hitos viajan con el KR: el avance de un KR de hitos sale de su lista,
+  // igual que en el Dashboard, Alineación y Colaborativos.
   const [{ data: proyectos, error }, { data: krs }] = await Promise.all([
     supabase.from("proyectos_solop").select("*").order("cliente"),
-    supabase.from("key_results").select("*").order("titulo"),
+    supabase.from("key_results").select("*, hitos_kr ( * )").order("titulo"),
   ]);
 
   if (error) {
@@ -21,7 +23,7 @@ export default async function SolopPage() {
   return (
     <SolopClient
       proyectos={(proyectos ?? []) as ProyectoSolop[]}
-      krs={(krs ?? []) as KeyResult[]}
+      krs={(krs ?? []) as (KeyResult & { hitos_kr: HitoKr[] })[]}
     />
   );
 }

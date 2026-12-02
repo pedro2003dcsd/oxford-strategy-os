@@ -27,7 +27,7 @@ import {
 } from "@/lib/solop-logic";
 import { progresoPct } from "@/lib/kr-logic";
 import { TIPOS_CONTRATO } from "@/lib/types";
-import type { KeyResult, ProyectoSolop } from "@/lib/types";
+import type { HitoKr, KeyResult, ProyectoSolop } from "@/lib/types";
 
 const META_CLIENTES = 20;
 
@@ -405,7 +405,7 @@ export function SolopClient({
   krs,
 }: {
   proyectos: ProyectoSolop[];
-  krs: KeyResult[];
+  krs: (KeyResult & { hitos_kr: HitoKr[] })[];
 }) {
   const [tipoFiltro, setTipoFiltro] = useState<"Todos" | "Fee" | "AdHoc">("Todos");
   const [estadoFiltro, setEstadoFiltro] = useState<"Todos" | EstadoFinanciero>("Todos");

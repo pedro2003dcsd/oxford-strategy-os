@@ -4,7 +4,7 @@ import { SemaforoBadge } from "@/components/SemaforoBadge";
 import { ResponsablesPanel } from "@/components/ResponsablesPanel";
 import { LeyendaEdicion } from "@/components/HistorialEdicion";
 import { ultimasEdiciones } from "@/lib/historial-server";
-import { progresoPct, numerarKrsPorObjetivo } from "@/lib/kr-logic";
+import { progresoPct, numerarKrsPorObjetivo, resumenMedicionKr } from "@/lib/kr-logic";
 import { TRIMESTRES } from "@/lib/types";
 import type {
   HitoKr,
@@ -154,7 +154,7 @@ export default async function ColaborativosPage({
                     </p>
                   </div>
                   {pct !== null && (
-                    <span className="shrink-0 text-sm font-semibold">{pct}%</span>
+                    <span className="shrink-0 text-sm font-semibold">Avance promedio: {pct}%</span>
                   )}
                 </div>
 
@@ -190,7 +190,7 @@ export default async function ColaborativosPage({
                     <p className="text-xs text-tenue">Sin Key Results todavía.</p>
                   ) : (
                     krs.map((kr) => (
-                      <div key={kr.id} className="flex items-center gap-2 text-sm">
+                      <div key={kr.id} className="flex flex-wrap items-center gap-2 text-sm">
                         <span className="shrink-0 rounded bg-linea/60 px-1.5 py-0.5 text-[11px] font-semibold text-tenue">
                           KR{numeroKr.get(kr.id)}
                         </span>
@@ -201,9 +201,13 @@ export default async function ColaborativosPage({
                           {kr.titulo}
                         </Link>
                         <SemaforoBadge estado={kr.estado_semaforo} compact />
-                        <span className="ml-auto shrink-0 text-xs text-tenue">
-                          {progresoPct(kr)}%
-                        </span>
+                        <div className="ml-auto text-right text-xs">
+                          <p className="text-tenue">
+                            {kr.tipo_medicion === "hitos" ? "" : "Valor / meta: "}
+                            {resumenMedicionKr(kr)}
+                          </p>
+                          <p className="font-medium">Avance hacia la meta: {progresoPct(kr)}%</p>
+                        </div>
                       </div>
                     ))
                   )}
