@@ -654,6 +654,7 @@ export async function createKeyResult(
   }
 
   revalidatePath("/okrs");
+  revalidatePath("/okrs/colaborativos");
   revalidatePath("/");
   return undefined;
 }
@@ -749,6 +750,7 @@ export async function updateKeyResult(
   }
 
   revalidatePath("/okrs");
+  revalidatePath("/okrs/colaborativos");
   revalidatePath("/");
   revalidatePath(`/kr/${krId}`);
   return undefined;

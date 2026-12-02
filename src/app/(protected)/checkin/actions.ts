@@ -93,6 +93,7 @@ export async function submitCheckInExpress(
   revalidatePath("/checkin");
   revalidatePath("/");
   revalidatePath("/okrs");
+  revalidatePath("/okrs/colaborativos");
   revalidatePath(`/kr/${krId}`);
   return { ok: true };
 }

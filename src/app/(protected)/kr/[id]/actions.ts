@@ -47,8 +47,7 @@ export async function addCheckIn(
 
   if (error) return { error: motivoDeRechazo(error.message) };
 
-  revalidatePath(`/kr/${krId}`);
-  revalidatePath("/");
+  revalidarKr(krId);
   return undefined;
 }
 
@@ -96,6 +95,7 @@ function revalidarKr(krId: string) {
   revalidatePath("/");
   revalidatePath("/checkin");
   revalidatePath("/okrs");
+  revalidatePath("/okrs/colaborativos");
   revalidatePath("/lom");
 }
 
@@ -162,8 +162,7 @@ export async function toggleHito(hitoId: string, krId: string, cumplido: boolean
 
   const supabase = await createClient();
   await supabase.from("hitos_kr").update({ cumplido }).eq("id", hitoId);
-  revalidatePath(`/kr/${krId}`);
-  revalidatePath("/");
+  revalidarKr(krId);
 }
 
 export type MargenState = { error?: string } | undefined;

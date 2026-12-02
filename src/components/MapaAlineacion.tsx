@@ -18,7 +18,7 @@ import {
   vincularKr,
   vincularOkr,
 } from "@/app/(protected)/okrs/actions";
-import { progresoPct } from "@/lib/kr-logic";
+import { progresoPct, resumenMedicionKr } from "@/lib/kr-logic";
 import { KrModal } from "@/components/KrModal";
 import { KrAnualModal } from "@/components/KrAnualModal";
 import { BorrarAnual } from "@/components/BorrarAnual";
@@ -1038,7 +1038,7 @@ export function MapaAlineacion({
                         </span>
                         <span className="min-w-0 flex-1 line-clamp-2 leading-snug">{kr.titulo}</span>
                         <SemaforoBadge estado={kr.estado_semaforo} compact />
-                        <span className="shrink-0 text-xs text-tenue">{progresoPct(kr)}%</span>
+                        <span className="shrink-0 text-xs text-tenue" title={resumenMedicionKr(kr)}>Avance {progresoPct(kr)}%</span>
                         {puedeEditar && (
                           <KrModal
                             okrFijo={ot}

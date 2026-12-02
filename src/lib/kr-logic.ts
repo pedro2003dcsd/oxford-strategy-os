@@ -31,7 +31,17 @@ export function hasAlertaRentabilidad(kr: KrConHitos): boolean {
   );
 }
 
-export function progresoPct(kr: KeyResult): number {
+type MedicionKr = Pick<KeyResult, "tipo_medicion" | "valor_inicial" | "valor_meta" | "valor_actual"> & {
+  hitos_kr: readonly Pick<HitoKr, "cumplido">[];
+};
+
+/** Recorrido hacia la meta, distinto del valor registrado. Los hitos se
+ * calculan desde su lista actual, no desde un check-in numérico anterior. */
+export function progresoPct(kr: MedicionKr): number {
+  if (kr.tipo_medicion === "hitos") {
+    const total = kr.hitos_kr.length;
+    return total === 0 ? 0 : Math.round(100 * kr.hitos_kr.filter((h) => h.cumplido).length / total);
+  }
   const rango = kr.valor_meta - kr.valor_inicial;
   if (rango === 0) return kr.valor_actual >= kr.valor_meta ? 100 : 0;
   const pct = ((kr.valor_actual - kr.valor_inicial) / rango) * 100;
@@ -51,6 +61,14 @@ export function formatValor(valor: number, tipo: KeyResult["tipo_medicion"]): st
     default:
       return `${valor}`;
   }
+}
+
+/** Misma lectura del valor actual y de la meta en todas las vistas. */
+export function resumenMedicionKr(kr: MedicionKr): string {
+  if (kr.tipo_medicion === "hitos") {
+    return `${kr.hitos_kr.filter((h) => h.cumplido).length} / ${kr.hitos_kr.length} hitos cumplidos`;
+  }
+  return `${formatValor(kr.valor_actual, kr.tipo_medicion)} / ${formatValor(kr.valor_meta, kr.tipo_medicion)}`;
 }
 
 /** Número de cada KR dentro de su objetivo (KR1, KR2...), por orden de

@@ -6,7 +6,7 @@ import { RentabilityBadge } from "@/components/RentabilityBadge";
 import { Avatar } from "@/components/Avatar";
 import { IniciativasContador } from "@/components/IniciativasPanel";
 import type { CheckIn, KeyResultCompleto } from "@/lib/types";
-import { formatValor, hasAlertaRentabilidad, progresoPct } from "@/lib/kr-logic";
+import { hasAlertaRentabilidad, progresoPct, resumenMedicionKr } from "@/lib/kr-logic";
 
 export function KrCard({
   kr,
@@ -73,25 +73,21 @@ export function KrCard({
         </p>
       )}
 
-      {kr.tipo_medicion !== "hitos" ? (
-        <div className="space-y-1">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-linea">
-            <div
-              className="h-full rounded-full bg-oxford"
-              style={{ width: `${progresoPct(kr)}%` }}
-            />
-          </div>
-          <p className="text-xs text-tenue">
-            {formatValor(kr.valor_actual, kr.tipo_medicion)} /{" "}
-            {formatValor(kr.valor_meta, kr.tipo_medicion)}
-          </p>
+      <div className="space-y-1">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-linea">
+          <div
+            className="h-full rounded-full bg-oxford"
+            style={{ width: `${progresoPct(kr)}%` }}
+          />
         </div>
-      ) : (
         <p className="text-xs text-tenue">
-          {kr.hitos_kr.filter((h) => h.cumplido).length} / {kr.hitos_kr.length}{" "}
-          hitos cumplidos
+          {kr.tipo_medicion === "hitos" ? "" : "Valor / meta: "}
+          {resumenMedicionKr(kr)}
         </p>
-      )}
+        <p className="text-xs font-medium text-foreground">
+          Avance hacia la meta: {progresoPct(kr)}%
+        </p>
+      </div>
 
       <IniciativasContador iniciativas={kr.iniciativas ?? []} />
 

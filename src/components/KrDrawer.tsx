@@ -10,7 +10,7 @@ import {
   updateLinkTrabajo,
   type LinkTrabajoState,
 } from "@/app/(protected)/iniciativas/actions";
-import { formatValor, isKrCumplido, esDescendente } from "@/lib/kr-logic";
+import { formatValor, isKrCumplido, esDescendente, progresoPct, resumenMedicionKr } from "@/lib/kr-logic";
 import {
   advertenciaHoras,
   margenReal,
@@ -222,15 +222,14 @@ export function KrDrawer({
           <section className="space-y-1.5">
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-xs text-tenue">
-                {kr.tipo_medicion === "hitos" ? "Hitos cumplidos" : "Avance"}
+                {kr.tipo_medicion === "hitos" ? "Medición" : "Valor / meta"}
               </span>
               <span className="text-sm font-semibold">
-                {kr.tipo_medicion === "hitos"
-                  ? `${kr.hitos_kr.filter((h) => h.cumplido).length} / ${kr.hitos_kr.length}`
-                  : `${formatValor(kr.valor_actual, kr.tipo_medicion)} / ${formatValor(kr.valor_meta, kr.tipo_medicion)}`}
+                {resumenMedicionKr(kr)}
               </span>
             </div>
-            {esDescendente(kr) && (
+            <p className="text-xs font-medium">Avance hacia la meta: {progresoPct(kr)}%</p>
+            {kr.tipo_medicion !== "hitos" && esDescendente(kr) && (
               <p className="text-xs text-tenue">
                 Métrica descendente: arrancó en{" "}
                 {formatValor(kr.valor_inicial, kr.tipo_medicion)} y el objetivo es
