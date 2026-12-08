@@ -39,8 +39,7 @@ type MedicionKr = Pick<KeyResult, "tipo_medicion" | "valor_inicial" | "valor_met
  * calculan desde su lista actual, no desde un check-in numérico anterior. */
 export function progresoPct(kr: MedicionKr): number {
   if (kr.tipo_medicion === "hitos") {
-    const total = kr.hitos_kr.length;
-    return total === 0 ? 0 : Math.round(100 * kr.hitos_kr.filter((h) => h.cumplido).length / total);
+    return pctHitosCumplidos(kr.hitos_kr);
   }
   const rango = kr.valor_meta - kr.valor_inicial;
   if (rango === 0) return kr.valor_actual >= kr.valor_meta ? 100 : 0;
@@ -61,6 +60,19 @@ export function formatValor(valor: number, tipo: KeyResult["tipo_medicion"]): st
     default:
       return `${valor}`;
   }
+}
+
+/** Cómo se lee el valor que guardó un check-in. En un KR de hitos ese número
+ * es el % de hitos cumplidos al momento del check-in, no una cantidad. */
+export function formatValorRegistrado(valor: number, tipo: KeyResult["tipo_medicion"]): string {
+  return tipo === "hitos" ? `${valor}% de hitos cumplidos` : formatValor(valor, tipo);
+}
+
+/** % de hitos cumplidos, el mismo número que guarda un check-in de hitos. */
+export function pctHitosCumplidos(hitos: readonly Pick<HitoKr, "cumplido">[]): number {
+  return hitos.length === 0
+    ? 0
+    : Math.round((100 * hitos.filter((h) => h.cumplido).length) / hitos.length);
 }
 
 /** Misma lectura del valor actual y de la meta en todas las vistas. */
@@ -96,4 +108,15 @@ export function numerarKrsPorObjetivo<
       .forEach((kr, i) => numero.set(kr.id, i + 1));
   }
   return numero;
+}
+
+/** Los KR de un objetivo en el orden de su número (KR1, KR2...), para que la
+ * lista no cambie de lugar después de un check-in. */
+export function ordenarKrsPorNumero<T extends { id: string }>(
+  krs: readonly T[],
+  numero: Map<string, number>
+): T[] {
+  return [...krs].sort(
+    (a, b) => (numero.get(a.id) ?? Infinity) - (numero.get(b.id) ?? Infinity)
+  );
 }

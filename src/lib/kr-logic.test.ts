@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { progresoPct, resumenMedicionKr } from "./kr-logic";
+import {
+  formatValorRegistrado,
+  numerarKrsPorObjetivo,
+  ordenarKrsPorNumero,
+  pctHitosCumplidos,
+  progresoPct,
+  resumenMedicionKr,
+} from "./kr-logic";
 
 const porcentaje = {
   tipo_medicion: "porcentaje" as const,
@@ -66,5 +73,29 @@ describe("medición y avance de KR", () => {
     expect(progresoPct(kr)).toBe(33);
     expect(progresoPct({ ...kr, valor_meta: 1 })).toBe(33);
     expect(resumenMedicionKr({ ...kr, hitos_kr: [] })).toBe("0 / 0 hitos cumplidos");
+  });
+});
+
+describe("check-ins de KR de hitos", () => {
+  it("lee el valor guardado como % de hitos cumplidos", () => {
+    expect(formatValorRegistrado(67, "hitos")).toBe("67% de hitos cumplidos");
+    expect(formatValorRegistrado(67, "porcentaje")).toBe("67%");
+  });
+
+  it("calcula el % de hitos cumplidos", () => {
+    expect(pctHitosCumplidos([])).toBe(0);
+    expect(pctHitosCumplidos([{ cumplido: true }, { cumplido: true }, { cumplido: false }])).toBe(67);
+  });
+});
+
+describe("orden de los KR dentro de un objetivo", () => {
+  it("lista por número aunque la consulta los traiga en otro orden", () => {
+    const krs = [
+      { id: "c", okr_trimestral_id: "o", created_at: "2026-03-01" },
+      { id: "a", okr_trimestral_id: "o", created_at: "2026-01-01" },
+      { id: "b", okr_trimestral_id: "o", created_at: "2026-02-01" },
+    ];
+    const numero = numerarKrsPorObjetivo(krs);
+    expect(ordenarKrsPorNumero(krs, numero).map((k) => k.id)).toEqual(["a", "b", "c"]);
   });
 });

@@ -4,7 +4,7 @@ import { SemaforoBadge } from "@/components/SemaforoBadge";
 import { ResponsablesPanel } from "@/components/ResponsablesPanel";
 import { LeyendaEdicion } from "@/components/HistorialEdicion";
 import { ultimasEdiciones } from "@/lib/historial-server";
-import { progresoPct, numerarKrsPorObjetivo, resumenMedicionKr } from "@/lib/kr-logic";
+import { progresoPct, numerarKrsPorObjetivo, ordenarKrsPorNumero, resumenMedicionKr } from "@/lib/kr-logic";
 import { TRIMESTRES } from "@/lib/types";
 import type {
   HitoKr,
@@ -138,7 +138,7 @@ export default async function ColaborativosPage({
         ) : (
         <div className="space-y-4">
           {okrsVisibles.map((okr) => {
-            const krs = krsPorOkr.get(okr.id) ?? [];
+            const krs = ordenarKrsPorNumero(krsPorOkr.get(okr.id) ?? [], numeroKr);
             const pct = avance(okr.id);
 
             return (
