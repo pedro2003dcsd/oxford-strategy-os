@@ -1,6 +1,8 @@
 # Estado del proyecto — PETERBELITY (repo/infra: oxford-strategy-os)
 
-_Última actualización: 21 de septiembre de 2026_
+_Última actualización: 8 de diciembre de 2026_ (relevado desde el historial de
+`main` y los PRs #1–#4 de GitHub; lo que depende de Supabase en la nube está
+marcado como **a confirmar**)
 
 Documento de traspaso: si empezás una conversación nueva con Claude sobre este
 proyecto, pedile que lea este archivo primero.
@@ -74,13 +76,20 @@ sección de accesos más abajo.
    sin duplicados, orden estable, trimestre actual por defecto (no Q3 fijo) y
    bloqueo actual leído del último check-in por fecha; "Solo Alertas" considera
    el bloque actual.
+   - **Check-ins corregibles por su autor (PR #3, 17/11/2026):** en la ficha del
+     KR (`/kr/[id]`), quien cargó el **último** check-in de un KR numérico puede
+     editarlo o borrarlo; nadie más, tampoco Dirección. Los check-ins anteriores
+     a la `0019` no tienen autor y no se pueden corregir. Los KR de hitos
+     quedan afuera. Ver migración `0019`.
 2. **Check-in Express** (`/checkin`) — inbox semanal, carga en menos de dos
    minutos, botones +/- rápidos, hitos e iniciativas tildables en el mismo
    acto, comentario de bloqueo obligatorio en amarillo/rojo. Tiene botón
    "Recordar" que arma el mensaje para WhatsApp y badge de cierre del viernes
    18:00.
 3. **Alineación / Mapa** (`/okrs`) — mapa editable estilo Miro que reemplazó al
-   árbol viejo. Ver la sección **"Alineación: el modelo nuevo"** más abajo (es el
+   árbol viejo. Desde el PR #1 (06/11/2026) los KR trimestrales vuelven a
+   tener el botón ✎ para editarlos desde el mapa (solo con permiso de
+   escritura). Ver la sección **"Alineación: el modelo nuevo"** más abajo (es el
    módulo más trabajado recientemente y su modelo cambió por completo).
 4. **Modo LOM** (`/lom`) — solo desvíos por defecto, sparkline de 4 semanas,
    bloqueo citado textual, detección de dependencia cruzada entre áreas,
@@ -100,7 +109,9 @@ sección de accesos más abajo.
    seguimiento, badges de color y KRs que abren el panel lateral.
 8. **Equipo** (`/equipo`) — administración de accesos.
 9. **OKRs Colaborativos** (`/okrs/colaborativos`) — objetivos transversales a
-   varias áreas, con avance consolidado y un referente por área.
+   varias áreas, con avance consolidado y un referente por área. Filtro
+   **Todos / Q1–Q4** por URL (`?trimestre=Q4`), solo de vista (PR #2,
+   16/11/2026).
 10. **Cartera de Clientes** (`/clientes`) — ficha por cuenta: squad, métricas
     de tres niveles y la rentabilidad cruzada desde SOLOP.
 11. **Kata Board** (`/kata`) — condición objetivo, experimentos PDCA y
@@ -245,7 +256,7 @@ pantalla Equipo no tenga alias duplicados.
 
 ## Base de datos
 
-Las migraciones viven en `supabase/migrations/` (18 al 21/09/2026). **Se
+Las migraciones viven en `supabase/migrations/` (19 al 08/12/2026). **Se
 aplican a mano en la nube**, pegando el SQL en el editor de Supabase (lo hace
 Pedro). Este entorno no tiene —ni debe tener— credenciales de producción.
 
@@ -289,9 +300,26 @@ Pedro). Este entorno no tiene —ni debe tener— credenciales de producción.
 - `0018_posiciones_mapa.sql` — **posición (x, y) de cada nodo** del mapa de
   Alineación. Nullable: un OKR recién creado no tiene posición hasta que alguien
   lo mueve.
+- `0019_autor_y_correccion_checkins.sql` (PR #3) — **autor real de cada
+  check-in y corrección del último.** Columnas nuevas en `check_ins`:
+  `autor_id` (lo estampa la base desde la sesión), `valor_previo`,
+  `semaforo_previo`, `editado_at`. Funciones `usuario_actual_id()`,
+  `avance_finito()`, `editar_check_in()` y `borrar_check_in()`; trigger
+  `preparar_check_in` antes de insertar (rechaza avance no finito, bloquea el
+  KR, guarda su estado previo). Retira las políticas de UPDATE/DELETE de
+  `check_ins` y revoca esos permisos a `authenticated`/`anon`: fuera de las dos
+  funciones ya no se puede modificar ni borrar un check-in. No modifica datos
+  existentes. La columna de texto `usuario` se conserva (la leen LOM, informes
+  y Scout).
 
 > **Estado de nube confirmado por Pedro / handoff al 21/09/2026: las migraciones
 > 0017 y 0018 ya fueron aplicadas en Supabase. NO volver a ejecutarlas.**
+>
+> **`0019`: A CONFIRMAR.** El PR #3 pedía aplicarla a mano *antes* del merge, y
+> el merge a `main` fue el 17/11/2026, pero desde este entorno no se puede
+> verificar si quedó aplicada en la nube. Si está aplicada, **no re-ejecutarla**.
+> (Si no lo estuviera, el código no rompe: sin `autor_id` simplemente no se
+> muestran los botones de editar/borrar.)
 
 **FK / cascadas verificadas:** borrar un KR anual hace *cascade* sobre
 `kr_alineacion`; borrar un OKR anual hace *cascade* sobre
@@ -326,54 +354,50 @@ recrear el usuario de prueba después).
 ## Estado de Git y ramas
 
 - **Remoto:** `origin = https://github.com/pedro2003dcsd/oxford-strategy-os.git`
-- **`main` = producción.** HEAD `9df6787` ("Dashboard: estructura estable,
-  colaborativos sin duplicar y bloqueo actual"). Ya incluye el mapa v2 (M:N, sin
-  Pilar) mergeado y la limpieza de Pilar en la IA (`1366f19`).
-- **`qa-mapa-mateo` = rama de estabilización del mapa, NO en producción.**
-  - HEAD local: `3951634` ("aislar eventos del modal").
-  - `origin/qa-mapa-mateo`: `6710854` → el local está **1 commit adelante, sin
-    pushear** (`3951634`).
-  - Commits por encima de `main` (aprobados para Preview, sin mergear a `main`):
-    `7698dfc` (valores %/$ AR + lienzo sin muro) · `bb48bb6` (KR trimestral
-    formato AR) · `5c30d6c` (borrado OKR/KR anual, solo Dirección) · `6710854`
-    (modales Portal) · `3951634` (aislar eventos del modal).
-- **Otras ramas:** `alineacion-estrategica-v2` (ya en `main`),
-  `prototipo-sidebar`.
+- **`main` = producción.** HEAD `b6c3ee6` (merge del PR #3, 17/11/2026).
+- **`qa-mapa-mateo` ya está en `main`.** Sus cinco commits (`7698dfc`,
+  `bb48bb6`, `5c30d6c`, `6710854`, `3951634`) y los dos de documentación del
+  21/09 (`778a826`, `93f68ac`) entraron por fast-forward; la rama remota quedó
+  en `93f68ac`, contenida en `main`. El cierre del QA del mapa (aislamiento de
+  eventos del modal, modales con Portal, borrado anual solo Dirección, formato
+  AR en metas) está en producción. La sección "Estado del QA del mapa" que
+  describía la rama como pendiente se retiró.
+- **PRs mergeados desde el 21/09:**
+  - **#1** `fix/editar-kr-trimestral-mapa` (06/11) — restaura el ✎ de KR
+    trimestral en el mapa (`463d322`). Sin cambios de datos ni esquema.
+  - **#2** `feat/filtro-q-colaborativos` (16/11) — filtro Todos/Q1–Q4 en
+    Colaborativos (`2272bb5`). Un solo archivo, solo vista.
+  - **#3** `feat/checkin-editar-borrar` (17/11) — autor real y corrección del
+    último check-in; migración `0019`. Commits `4ed65fa`, `d252f79`, `674132f`.
+- **PR abierto:** **#4** `fix/avance-okr-consistente` — avance consistente entre
+  Dashboard, panel lateral, Colaborativos y mapa (incidencia de Mariana del
+  02/12); hitos calculados desde la lista actual; revalida Colaborativos tras
+  check-ins e hitos. Sin migraciones. **Falta QA local completo** (`npm test`,
+  lint y build en checkout completo, y prueba de UI con datos TEMP) antes de
+  mergear.
+- **Otras ramas remotas:** `alineacion-estrategica-v2` (ya en `main`),
+  `prototipo-sidebar`, y las ramas de los PRs #1–#3 (ya mergeadas).
 
 **Reglas de Git de Pedro (permanentes):** nunca push/merge/deploy sin pedirlo
 explícitamente; merges **fast-forward**; sin squash, sin rebase, sin force salvo
 pedido expreso; preferir un commit nuevo antes que `amend`.
-
-## Estado del QA del mapa (fase actual)
-
-Todo el trabajo reciente del mapa vive en `qa-mapa-mateo`, aprobado para Preview
-pero **no mergeado a `main`** (no está en producción).
-
-**Estado actual del commit `3951634`:** `qa-mapa-mateo` local está en `3951634`,
-**1 commit adelante de `origin/qa-mapa-mateo`** (que está en `6710854`). Es
-decir, **`3951634` todavía NO está en `origin`**.
-
-Secuencia correcta para cerrar el mapa:
-
-1. **No hacer push de `3951634` sin autorización explícita de Pedro.**
-2. Cuando Pedro autorice el push de `3951634`, Vercel generará el Preview
-   correspondiente.
-3. Recién **sobre ese Preview** correr el **smoke test completo**. Caso fuerte:
-   panear a un costado, abrir "editar" de un nodo visible, confirmar que el modal
-   aparece centrado en el viewport, cerrar, y confirmar que el mapa quedó en el
-   mismo lugar/zoom. Luego el resto de casos (crear relación arrastrando, borrado
-   anual solo Dirección, formato AR en metas).
-4. Si el smoke test pasa, evaluar **merge fast-forward a `main` con autorización
-   explícita de Pedro** (sin squash/force). Antes de que el código llegue a
-   producción, aplicar en Supabase cualquier SQL pendiente (0017/0018 ya están
-   aplicadas).
 
 ## Pendientes, deuda técnica y decisiones
 
 - **Todo lo cargado es demo (set Q3 2026).** No se actualiza solo. **El riesgo
   más grande del proyecto no es técnico: es que nadie cargue los datos reales ni
   las horas de SOLOP cada semana.**
-- **QA del mapa sin mergear** (ver sección anterior).
+- **PR #4 (avance consistente) sin mergear:** falta QA local (ver "Estado de
+  Git y ramas").
+- **Issues abiertos derivados del QA del #4** (varios esperan una decisión de
+  producto de Pedro):
+  - #5 Ficha del KR: mostrar valor/meta y avance hacia la meta.
+  - #6 KR de hitos: check-in numérico en la ficha e historial sin unidad.
+  - #7 OKR Colaborativos: orden de los KR no fijo.
+  - #8 Avance 100% engañoso: KR sin medición o con meta igual al punto inicial.
+- **Check-ins previos a la `0019` sin autor:** el último check-in actual de
+  cada KR queda bloqueado (nadie lo puede corregir) hasta que alguien cargue
+  uno nuevo. Es intencional.
 - **Aislamiento multitenant por RLS: NO hecho, a propósito.** Todas las tablas
   siguen con lectura abierta a cualquier autenticado. Correcto hoy (solo entra
   el equipo). Ver "Segunda etapa".
@@ -388,7 +412,8 @@ Secuencia correcta para cerrar el mapa:
 - **Margen SOLOP: carga manual.** El campo queda listo para integrar una API o
   export de SOLOP más adelante.
 - **Tests solo de lógica pura.** `npm test` corre vitest sobre
-  `src/lib/historial.test.ts` y `src/lib/clientes-logic.test.ts` (30 casos).
+  `src/lib/historial.test.ts`, `src/lib/clientes-logic.test.ts` y
+  `src/lib/checkin-logic.test.ts` (49 casos al merge del PR #3).
   Los componentes y las Server Actions se verifican a mano.
 - `npm audit` reporta vulnerabilidades en `postcss`/`sharp` que vienen dentro de
   `node_modules/next`. **No** arreglar con `--force`: bajaría Next.js.
@@ -425,11 +450,15 @@ Secuencia correcta para cerrar el mapa:
   SECURITY DEFINER; índice de email case-insensitive.
 - **Modales del mapa** con `createPortal` + aislamiento de eventos; no
   redimensionar/rediseñar.
+- **Check-ins:** solo el autor del último check-in lo corrige; sin excepción
+  para Dirección; editar no borra un comentario existente; amarillo/rojo exige
+  explicación. La regla vive en la base (`editar_check_in`/`borrar_check_in`).
 - Se descartó WhatsApp automatizado (API Business, aprobación Meta, costo): el
   botón manual de Check-in cubre el caso.
 - **Migraciones a mano en la nube, SQL primero, código después.**
 - **Números en formato AR** con la interpretación de decimales documentada.
-- **No re-ejecutar migraciones ya aplicadas** (0017, 0018 confirmadas).
+- **No re-ejecutar migraciones ya aplicadas** (0017, 0018 confirmadas; 0019
+  a confirmar).
 - **No pasar credenciales de producción por este entorno.**
 - **No `npm audit fix --force`.**
 
@@ -501,6 +530,15 @@ metodología encodada; modelo de datos; MVP = arrancar por el motor de
 consultoría; preguntas abiertas). Semilla de conocimiento: carpeta `Consultoria`
 del Drive de Pedro. **Leer ese plano antes de tocar el CRM.**
 
+> **⚠ `PLANO-CRM-CONSULTORIA.md` NO está en el repo.** Está en `.gitignore`
+> desde el commit `adb6080` (31/08/2026), con el comentario "Archivo de scoping
+> de otro proyecto, no de esta app". Eso **contradice** a `CLAUDE.md` y a este
+> documento, que dicen que el CRM es un módulo interno de PETERBELITY y piden
+> leer el plano antes de tocarlo. Puede existir solo en la copia local de
+> Pedro; desde un clon del repo no se puede leer. **Pendiente de Pedro:**
+> decidir si el plano se versiona en el repo (sacándolo del `.gitignore`) o si
+> se aclara en `CLAUDE.md` dónde vive.
+
 ## Nombres internos y datos de referencia
 
 - **PETERBELITY** = nombre interno del producto (infra sigue `oxford-strategy-os`).
@@ -518,6 +556,8 @@ del Drive de Pedro. **Leer ese plano antes de tocar el CRM.**
 ## Otros documentos
 
 - `PLANO-CRM-CONSULTORIA.md` — plano fundacional del CRM (leer antes de tocarlo).
+  **No está en el repo** (ignorado por `.gitignore`; ver "Módulo futuro: CRM de
+  Consultoría").
 - `PREGUNTAS-AL-EQUIPO.md` — preguntas abiertas al equipo.
 - `GUION-DEMO.md` — guion de 15 minutos para presentar al directorio.
 - `GUION-DEMO-PROTOTIPO.md` — guion del módulo Performance Clientes.
