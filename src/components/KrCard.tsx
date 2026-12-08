@@ -6,7 +6,7 @@ import { RentabilityBadge } from "@/components/RentabilityBadge";
 import { Avatar } from "@/components/Avatar";
 import { IniciativasContador } from "@/components/IniciativasPanel";
 import type { CheckIn, KeyResultCompleto } from "@/lib/types";
-import { hasAlertaRentabilidad, progresoPct, resumenMedicionKr } from "@/lib/kr-logic";
+import { hasAlertaRentabilidad, progresoPct, resumenMedicionKr, textoAvance } from "@/lib/kr-logic";
 
 export function KrCard({
   kr,
@@ -77,7 +77,7 @@ export function KrCard({
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-linea">
           <div
             className="h-full rounded-full bg-oxford"
-            style={{ width: `${progresoPct(kr)}%` }}
+            style={{ width: `${progresoPct(kr) ?? 0}%` }}
           />
         </div>
         <p className="text-xs text-tenue">
@@ -85,7 +85,7 @@ export function KrCard({
           {resumenMedicionKr(kr)}
         </p>
         <p className="text-xs font-medium text-foreground">
-          Avance hacia la meta: {progresoPct(kr)}%
+          Avance hacia la meta: {textoAvance(kr)}
         </p>
       </div>
 

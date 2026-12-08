@@ -4,7 +4,13 @@ import { SemaforoBadge } from "@/components/SemaforoBadge";
 import { ResponsablesPanel } from "@/components/ResponsablesPanel";
 import { LeyendaEdicion } from "@/components/HistorialEdicion";
 import { ultimasEdiciones } from "@/lib/historial-server";
-import { progresoPct, numerarKrsPorObjetivo, resumenMedicionKr } from "@/lib/kr-logic";
+import {
+  numerarKrsPorObjetivo,
+  promedioAvance,
+  resumenMedicionKr,
+  textoAvance,
+  type ConteoCheckIns,
+} from "@/lib/kr-logic";
 import { TRIMESTRES } from "@/lib/types";
 import type {
   HitoKr,
@@ -35,7 +41,7 @@ export default async function ColaborativosPage({
         .select("*, okr_responsables ( *, usuarios_autorizados ( * ) )")
         .eq("es_colaborativo", true)
         .order("titulo"),
-      supabase.from("key_results").select("*, hitos_kr ( * )"),
+      supabase.from("key_results").select("*, hitos_kr ( * ), check_ins ( count )"),
       supabase
         .from("usuarios_autorizados")
         .select("*")
@@ -44,7 +50,7 @@ export default async function ColaborativosPage({
     ]);
 
   const okrsList = (okrs ?? []) as unknown as OkrColaborativo[];
-  const krsList = (keyResults ?? []) as (KeyResult & { hitos_kr: HitoKr[] })[];
+  const krsList = (keyResults ?? []) as (KeyResult & { hitos_kr: HitoKr[] } & ConteoCheckIns)[];
   const personasList = (personas ?? []) as UsuarioAutorizado[];
 
   const numeroKr = numerarKrsPorObjetivo(krsList);
@@ -65,12 +71,10 @@ export default async function ColaborativosPage({
 
   /** Avance del objetivo: promedio simple de sus KRs. Ponderarlos exigiría
    * un peso por KR que hoy nadie carga, y un promedio explicable vale más
-   * que un número exacto que nadie sabe de dónde sale. */
+   * que un número exacto que nadie sabe de dónde sale. Los KR sin medición
+   * o con meta a definir no entran: no tienen avance que promediar. */
   function avance(okrId: string): number | null {
-    const krs = krsPorOkr.get(okrId) ?? [];
-    if (krs.length === 0) return null;
-    const suma = krs.reduce((acc, kr) => acc + progresoPct(kr), 0);
-    return Math.round(suma / krs.length);
+    return promedioAvance(krsPorOkr.get(okrId) ?? []);
   }
 
   return (
@@ -206,7 +210,7 @@ export default async function ColaborativosPage({
                             {kr.tipo_medicion === "hitos" ? "" : "Valor / meta: "}
                             {resumenMedicionKr(kr)}
                           </p>
-                          <p className="font-medium">Avance hacia la meta: {progresoPct(kr)}%</p>
+                          <p className="font-medium">Avance hacia la meta: {textoAvance(kr)}</p>
                         </div>
                       </div>
                     ))

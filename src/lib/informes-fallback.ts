@@ -1,6 +1,6 @@
 import type { DatosInforme } from "@/lib/informes";
 import { TIPO_REPORTE_LABELS } from "@/lib/informes";
-import { formatValor, hasAlertaRentabilidad, progresoPct } from "@/lib/kr-logic";
+import { formatValor, hasAlertaRentabilidad, notaSinAvance, progresoPct } from "@/lib/kr-logic";
 import { margenReal, ratioHoras, UMBRAL_SCOPE_CREEP } from "@/lib/solop-logic";
 import type { CheckIn } from "@/lib/types";
 
@@ -49,7 +49,8 @@ export function generarInformeFallback(d: DatosInforme): string {
       const detalle =
         kr.tipo_medicion === "hitos"
           ? `${kr.hitos_kr.filter((h) => h.cumplido).length} de ${kr.hitos_kr.length} hitos`
-          : `${formatValor(kr.valor_actual, kr.tipo_medicion)} sobre una meta de ${formatValor(kr.valor_meta, kr.tipo_medicion)} (${progresoPct(kr)}% del recorrido)`;
+          : notaSinAvance(kr) ??
+            `${formatValor(kr.valor_actual, kr.tipo_medicion)} sobre una meta de ${formatValor(kr.valor_meta, kr.tipo_medicion)} (${progresoPct(kr)}% del recorrido)`;
       l.push(
         `- **${kr.titulo}** (${kr.okr_trimestral?.area ?? "sin área"}, ${kr.okr_trimestral?.responsable ?? "sin responsable"}): ${detalle}.`
       );

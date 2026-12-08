@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import type { HitoKr, KeyResult, ProyectoSolop } from "@/lib/types";
 import { SolopClient } from "@/components/SolopClient";
+import type { ConteoCheckIns } from "@/lib/kr-logic";
 
 export default async function SolopPage() {
   const supabase = await createClient();
@@ -9,7 +10,7 @@ export default async function SolopPage() {
   // igual que en el Dashboard, Alineación y Colaborativos.
   const [{ data: proyectos, error }, { data: krs }] = await Promise.all([
     supabase.from("proyectos_solop").select("*").order("cliente"),
-    supabase.from("key_results").select("*, hitos_kr ( * )").order("titulo"),
+    supabase.from("key_results").select("*, hitos_kr ( * ), check_ins ( count )").order("titulo"),
   ]);
 
   if (error) {
@@ -23,7 +24,7 @@ export default async function SolopPage() {
   return (
     <SolopClient
       proyectos={(proyectos ?? []) as ProyectoSolop[]}
-      krs={(krs ?? []) as (KeyResult & { hitos_kr: HitoKr[] })[]}
+      krs={(krs ?? []) as (KeyResult & { hitos_kr: HitoKr[] } & ConteoCheckIns)[]}
     />
   );
 }

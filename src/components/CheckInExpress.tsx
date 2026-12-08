@@ -465,7 +465,7 @@ export function CheckInExpress({
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-linea">
               <div
                 className="h-full rounded-full bg-oxford"
-                style={{ width: `${progresoPct(kr)}%` }}
+                style={{ width: `${progresoPct(kr) ?? 0}%` }}
               />
             </div>
             <p className="text-xs text-tenue">

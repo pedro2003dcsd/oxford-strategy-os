@@ -1,5 +1,5 @@
 import type { CheckIn, CompromisoLom, KeyResultCompleto } from "@/lib/types";
-import { formatValor, hasAlertaRentabilidad } from "@/lib/kr-logic";
+import { formatValor, hasAlertaRentabilidad, notaSinAvance } from "@/lib/kr-logic";
 
 const DIAS_SEMANA = 7;
 
@@ -33,7 +33,8 @@ export function generarResumenChat(
   const progreso = (kr: KeyResultCompleto) =>
     kr.tipo_medicion === "hitos"
       ? `${kr.hitos_kr.filter((h) => h.cumplido).length}/${kr.hitos_kr.length} hitos`
-      : `${formatValor(kr.valor_actual, kr.tipo_medicion)} de ${formatValor(kr.valor_meta, kr.tipo_medicion)}`;
+      : notaSinAvance(kr) ??
+        `${formatValor(kr.valor_actual, kr.tipo_medicion)} de ${formatValor(kr.valor_meta, kr.tipo_medicion)}`;
 
   const l: string[] = [];
   l.push(`*LOM — ${hoy.toLocaleDateString("es-AR")}*`);
@@ -181,7 +182,8 @@ export function generarResumenLom(
         const progreso =
           kr.tipo_medicion === "hitos"
             ? `${kr.hitos_kr.filter((h) => h.cumplido).length}/${kr.hitos_kr.length} hitos`
-            : `${formatValor(kr.valor_actual, kr.tipo_medicion)} de ${formatValor(kr.valor_meta, kr.tipo_medicion)}`;
+            : notaSinAvance(kr) ??
+              `${formatValor(kr.valor_actual, kr.tipo_medicion)} de ${formatValor(kr.valor_meta, kr.tipo_medicion)}`;
         lineas.push(
           `- ${estado} **${kr.titulo}** (${progreso}${kr.okr_trimestral?.responsable ? `, responsable: ${kr.okr_trimestral.responsable}` : ""})`
         );

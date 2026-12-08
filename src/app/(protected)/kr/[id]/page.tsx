@@ -28,6 +28,7 @@ export default async function KrDetailPage({
     .select(
       `*,
       hitos_kr ( * ),
+      check_ins ( count ),
       iniciativas ( * ),
       okr_trimestral (
         *,

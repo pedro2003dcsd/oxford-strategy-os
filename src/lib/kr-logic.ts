@@ -1,6 +1,39 @@
 import type { HitoKr, KeyResult } from "@/lib/types";
 
-type KrConHitos = KeyResult & { hitos_kr: HitoKr[] };
+/** Cantidad de check-ins del KR, tal como la devuelve Supabase al pedir
+ * `check_ins ( count )` dentro del select del KR. */
+export type ConteoCheckIns = { check_ins: readonly { count: number }[] };
+
+type KrConHitos = KeyResult & { hitos_kr: HitoKr[] } & ConteoCheckIns;
+
+/** Por qué un KR numérico tiene o no un avance calculable.
+ * - "meta_a_definir": la meta es igual al punto inicial (típicamente 0 y 0,
+ *   cargados como marcador porque la meta todavía no se fijó). No hay
+ *   recorrido que medir.
+ * - "sin_medicion": nunca tuvo un check-in. `valor_actual` vale 0 por
+ *   defecto en la base, no es una medición.
+ * - "medido": hay meta con recorrido y al menos un check-in.
+ * Los KR por hitos siempre son "medido": su avance sale de la lista. */
+export type EstadoMedicion = "medido" | "sin_medicion" | "meta_a_definir";
+
+export const ESTADO_MEDICION_LABELS: Record<Exclude<EstadoMedicion, "medido">, string> = {
+  sin_medicion: "Sin medición",
+  meta_a_definir: "Meta a definir",
+};
+
+type BaseEstadoMedicion = Pick<KeyResult, "tipo_medicion" | "valor_inicial" | "valor_meta"> &
+  ConteoCheckIns;
+
+export function totalCheckIns(kr: ConteoCheckIns): number {
+  return kr.check_ins?.[0]?.count ?? 0;
+}
+
+export function estadoMedicionKr(kr: BaseEstadoMedicion): EstadoMedicion {
+  if (kr.tipo_medicion === "hitos") return "medido";
+  if (kr.valor_meta === kr.valor_inicial) return "meta_a_definir";
+  if (totalCheckIns(kr) === 0) return "sin_medicion";
+  return "medido";
+}
 
 /** Un KR es descendente cuando la meta está por debajo del punto de partida:
  * bajar el plazo de cobro de 45 a 25 días, reducir costos, achicar rotación.
@@ -16,6 +49,8 @@ export function isKrCumplido(kr: KrConHitos): boolean {
   if (kr.tipo_medicion === "hitos") {
     return kr.hitos_kr.length > 0 && kr.hitos_kr.every((h) => h.cumplido);
   }
+  // Sin meta con recorrido o sin ningún check-in no hay nada cumplido.
+  if (estadoMedicionKr(kr) !== "medido") return false;
   return esDescendente(kr)
     ? kr.valor_actual <= kr.valor_meta
     : kr.valor_actual >= kr.valor_meta;
@@ -33,17 +68,19 @@ export function hasAlertaRentabilidad(kr: KrConHitos): boolean {
 
 type MedicionKr = Pick<KeyResult, "tipo_medicion" | "valor_inicial" | "valor_meta" | "valor_actual"> & {
   hitos_kr: readonly Pick<HitoKr, "cumplido">[];
-};
+} & ConteoCheckIns;
 
 /** Recorrido hacia la meta, distinto del valor registrado. Los hitos se
- * calculan desde su lista actual, no desde un check-in numérico anterior. */
-export function progresoPct(kr: MedicionKr): number {
+ * calculan desde su lista actual, no desde un check-in numérico anterior.
+ * Devuelve null cuando no hay avance calculable (ver `estadoMedicionKr`):
+ * esos KR no muestran porcentaje ni entran en promedios. */
+export function progresoPct(kr: MedicionKr): number | null {
   if (kr.tipo_medicion === "hitos") {
     const total = kr.hitos_kr.length;
     return total === 0 ? 0 : Math.round(100 * kr.hitos_kr.filter((h) => h.cumplido).length / total);
   }
+  if (estadoMedicionKr(kr) !== "medido") return null;
   const rango = kr.valor_meta - kr.valor_inicial;
-  if (rango === 0) return kr.valor_actual >= kr.valor_meta ? 100 : 0;
   const pct = ((kr.valor_actual - kr.valor_inicial) / rango) * 100;
   return Math.max(0, Math.min(100, Math.round(pct)));
 }
@@ -61,6 +98,38 @@ export function formatValor(valor: number, tipo: KeyResult["tipo_medicion"]): st
     default:
       return `${valor}`;
   }
+}
+
+/** Avance listo para mostrar: "67%", "Sin medición" o "Meta a definir". */
+export function textoAvance(kr: MedicionKr): string {
+  const pct = progresoPct(kr);
+  if (pct !== null) return `${pct}%`;
+  const estado = estadoMedicionKr(kr);
+  return estado === "medido" ? "—" : ESTADO_MEDICION_LABELS[estado];
+}
+
+/** Para textos (Scout, Informes, LOM): si el KR numérico no tiene avance
+ * calculable, una frase que lo diga, para no presentar el 0 por defecto como
+ * una medición. null si el KR tiene avance y cada texto usa su formato. */
+export function notaSinAvance(
+  kr: BaseEstadoMedicion & Pick<KeyResult, "valor_meta">
+): string | null {
+  const estado = estadoMedicionKr(kr);
+  if (estado === "meta_a_definir") {
+    return `meta a definir (cargada igual al punto inicial, ${formatValor(kr.valor_meta, kr.tipo_medicion)})`;
+  }
+  if (estado === "sin_medicion") {
+    return `sin check-ins todavía (meta ${formatValor(kr.valor_meta, kr.tipo_medicion)})`;
+  }
+  return null;
+}
+
+/** Promedio simple del avance de varios KR, salteando los que no tienen
+ * avance calculable. null si ninguno lo tiene. */
+export function promedioAvance(krs: readonly MedicionKr[]): number | null {
+  const valores = krs.map(progresoPct).filter((p): p is number => p !== null);
+  if (valores.length === 0) return null;
+  return Math.round(valores.reduce((a, b) => a + b, 0) / valores.length);
 }
 
 /** Misma lectura del valor actual y de la meta en todas las vistas. */
