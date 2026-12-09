@@ -44,5 +44,5 @@ supabase/.branches
 *.tsbuildinfo
 next-env.d.ts
 
-# Archivo de scoping de otro proyecto, no de esta app
+# Plano privado del CRM de Consultoría de PETERBELITY: no versionar (ver CLAUDE.md)
 PLANO-CRM-CONSULTORIA.md
