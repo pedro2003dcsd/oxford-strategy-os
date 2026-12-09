@@ -1,7 +1,7 @@
 # Estado del proyecto — PETERBELITY (repo/infra: oxford-strategy-os)
 
-_Última actualización: 8 de diciembre de 2026_ (relevado desde el historial de
-`main` y los PRs #1–#4 de GitHub; la `0019` se verificó en el panel de
+_Última actualización: 9 de diciembre de 2026_ (relevado desde el historial de
+`main` y los PRs #1–#11 de GitHub; la `0019` se verificó en el panel de
 Supabase el 09/12)
 
 Documento de traspaso: si empezás una conversación nueva con Claude sobre este
@@ -356,7 +356,7 @@ recrear el usuario de prueba después).
 ## Estado de Git y ramas
 
 - **Remoto:** `origin = https://github.com/pedro2003dcsd/oxford-strategy-os.git`
-- **`main` = producción.** HEAD `b6c3ee6` (merge del PR #3, 17/11/2026).
+- **`main` = producción.** HEAD `e301bbc` (PR #4, mergeado el 09/12/2026).
 - **`qa-mapa-mateo` ya está en `main`.** Sus cinco commits (`7698dfc`,
   `bb48bb6`, `5c30d6c`, `6710854`, `3951634`) y los dos de documentación del
   21/09 (`778a826`, `93f68ac`) entraron por fast-forward; la rama remota quedó
@@ -371,14 +371,32 @@ recrear el usuario de prueba después).
     Colaborativos (`2272bb5`). Un solo archivo, solo vista.
   - **#3** `feat/checkin-editar-borrar` (17/11) — autor real y corrección del
     último check-in; migración `0019`. Commits `4ed65fa`, `d252f79`, `674132f`.
-- **PR abierto:** **#4** `fix/avance-okr-consistente` — avance consistente entre
-  Dashboard, panel lateral, Colaborativos y mapa (incidencia de Mariana del
-  02/12); hitos calculados desde la lista actual; revalida Colaborativos tras
-  check-ins e hitos. Sin migraciones. **Falta QA local completo** (`npm test`,
-  lint y build en checkout completo, y prueba de UI con datos TEMP) antes de
-  mergear.
+  - **#4** `fix/avance-okr-consistente` (abierto 02/12, mergeado 09/12) —
+    avance consistente entre Dashboard, panel lateral, Colaborativos y mapa
+    (incidencia de Mariana del 02/12); hitos calculados desde la lista actual;
+    revalida Colaborativos tras check-ins e hitos. Commits `4402998`,
+    `e301bbc`. Sin migraciones.
+- **PRs abiertos (09/12/2026, ninguno mergeado; esperan revisión de Pedro):**
+  - **#11** `claude/project-thread-6n4sxt` → `main` — cierra el issue #8. Un
+    KR con meta igual al inicial muestra "Meta a definir" y un KR numérico sin
+    check-ins muestra "Sin medición" con "—" como valor (no el 0 por defecto).
+    Ninguno tiene %, entra al promedio ni cuenta como Cumplido. Colaborativos
+    muestra "Calculado con N de M KR" (propuesta). Sin migración. tsc, lint,
+    66 tests y build en verde.
+  - **#9** `claude/project-thread-1v2exh` → base `claude/project-thread-6n4sxt`
+    (integra el #11 con un merge) — cubre los issues #5, #6 y #7: avance en la
+    ficha del KR, el check-in de hitos calcula el % solo, el historial de hitos
+    dice "hizo un check-in" sin número (los check-ins viejos pueden tener
+    valores tipeados a mano), y los KR de Colaborativos van ordenados por
+    número. Sin migración. tsc, lint, 69 tests y build en verde.
+  - **#10** `claude/project-thread-yz4mb9` → `main` — este documento, más la
+    aclaración del plano privado del CRM en `CLAUDE.md` y `.gitignore`. Solo
+    documentación; no choca con #9 ni #11.
+- **Orden de integración propuesto:** #11 → `main`; después cambiar la base del
+  #9 a `main` y mergearlo; por último #10 (revisando que este documento siga
+  al día).
 - **Otras ramas remotas:** `alineacion-estrategica-v2` (ya en `main`),
-  `prototipo-sidebar`, y las ramas de los PRs #1–#3 (ya mergeadas).
+  `prototipo-sidebar`, y las ramas de los PRs #1–#4 (ya mergeadas).
 
 **Reglas de Git de Pedro (permanentes):** nunca push/merge/deploy sin pedirlo
 explícitamente; merges **fast-forward**; sin squash, sin rebase, sin force salvo
@@ -389,14 +407,21 @@ pedido expreso; preferir un commit nuevo antes que `amend`.
 - **Todo lo cargado es demo (set Q3 2026).** No se actualiza solo. **El riesgo
   más grande del proyecto no es técnico: es que nadie cargue los datos reales ni
   las horas de SOLOP cada semana.**
-- **PR #4 (avance consistente) sin mergear:** falta QA local (ver "Estado de
-  Git y ramas").
-- **Issues abiertos derivados del QA del #4** (varios esperan una decisión de
-  producto de Pedro):
-  - #5 Ficha del KR: mostrar valor/meta y avance hacia la meta.
-  - #6 KR de hitos: check-in numérico en la ficha e historial sin unidad.
-  - #7 OKR Colaborativos: orden de los KR no fijo.
-  - #8 Avance 100% engañoso: KR sin medición o con meta igual al punto inicial.
+- **PRs #11 y #9 sin mergear** (ver "Estado de Git y ramas"). Falta revisar
+  sus Previews; en especial, que `check_ins ( count )` funcione contra la base
+  real y que los KR con check-ins sigan mostrando su porcentaje.
+- **Issues abiertos derivados del QA del #4** (siguen abiertos hasta el merge):
+  - #5 Ficha del KR: mostrar valor/meta y avance hacia la meta → PR #9.
+  - #6 KR de hitos: check-in numérico en la ficha e historial sin unidad → PR #9.
+  - #7 OKR Colaborativos: orden de los KR no fijo → PR #9.
+  - #8 Avance 100% engañoso: KR sin medición o con meta igual al punto
+    inicial → PR #11.
+- **KR de mantenimiento** (inicial = meta ≠ 0, "sostener un valor"):
+  **decisión metodológica pendiente de Mariana** (cómo se representan, cómo
+  computan en el avance y cuándo cuentan como cumplidos). Con el PR #11 caen en
+  "Meta a definir". No definir la metodología sin ella.
+- La vista SQL `v_key_results_estado` conserva la regla vieja de avance; la app
+  no la usa.
 - **Check-ins previos a la `0019` sin autor:** el último check-in actual de
   cada KR queda bloqueado (nadie lo puede corregir) hasta que alguien cargue
   uno nuevo. Es intencional.
@@ -415,7 +440,8 @@ pedido expreso; preferir un commit nuevo antes que `amend`.
   export de SOLOP más adelante.
 - **Tests solo de lógica pura.** `npm test` corre vitest sobre
   `src/lib/historial.test.ts`, `src/lib/clientes-logic.test.ts` y
-  `src/lib/checkin-logic.test.ts` (49 casos al merge del PR #3).
+  `src/lib/checkin-logic.test.ts` y `src/lib/kr-logic.test.ts` (49 casos al
+  merge del PR #3; 66 con el PR #11 y 69 con el PR #9).
   Los componentes y las Server Actions se verifican a mano.
 - `npm audit` reporta vulnerabilidades en `postcss`/`sharp` que vienen dentro de
   `node_modules/next`. **No** arreglar con `--force`: bajaría Next.js.
