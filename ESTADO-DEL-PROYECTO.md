@@ -445,7 +445,8 @@ pedido expreso; preferir un commit nuevo antes que `amend`.
 - **Alineación:** Pilar eliminado; M:N KR↔KR (y OKR↔OKR) es la regla; KR anual
   con meta propia; mapa editable; no resetear el set (se mantiene Q3).
 - **CRM de Consultoría** se construye como MÓDULO dentro de esta app, no como app
-  aparte (comparten la columna vertebral de datos).
+  aparte (comparten la columna vertebral de datos). Es distinto de Oxford Growth
+  CRM. Su plano es privado y no se versiona.
 - Sin librería de componentes; colores por tokens semánticos.
 - **Auth:** control en `proxy.ts` (cubre API); fail-open ante error de base; no
   borrar la última cuenta de Dirección; `esta_autorizado()`/`es_direccion()`
@@ -532,14 +533,11 @@ metodología encodada; modelo de datos; MVP = arrancar por el motor de
 consultoría; preguntas abiertas). Semilla de conocimiento: carpeta `Consultoria`
 del Drive de Pedro. **Leer ese plano antes de tocar el CRM.**
 
-> **⚠ `PLANO-CRM-CONSULTORIA.md` NO está en el repo.** Está en `.gitignore`
-> desde el commit `adb6080` (31/08/2026), con el comentario "Archivo de scoping
-> de otro proyecto, no de esta app". Eso **contradice** a `CLAUDE.md` y a este
-> documento, que dicen que el CRM es un módulo interno de PETERBELITY y piden
-> leer el plano antes de tocarlo. Puede existir solo en la copia local de
-> Pedro; desde un clon del repo no se puede leer. **Pendiente de Pedro:**
-> decidir si el plano se versiona en el repo (sacándolo del `.gitignore`) o si
-> se aclara en `CLAUDE.md` dónde vive.
+> **`PLANO-CRM-CONSULTORIA.md` es privado y queda fuera del repo** (decisión
+> de Pedro, 09/12/2026; está en `.gitignore`). Se consulta antes de tocar el
+> módulo; quien no tenga acceso no debe asumir sus requisitos y tiene que
+> pedírselo a Pedro. **No confundir con Oxford Growth CRM**, que es otro
+> producto. Ver `CLAUDE.md`.
 
 ## Nombres internos y datos de referencia
 
@@ -558,8 +556,7 @@ del Drive de Pedro. **Leer ese plano antes de tocar el CRM.**
 ## Otros documentos
 
 - `PLANO-CRM-CONSULTORIA.md` — plano fundacional del CRM (leer antes de tocarlo).
-  **No está en el repo** (ignorado por `.gitignore`; ver "Módulo futuro: CRM de
-  Consultoría").
+  **Privado, fuera del repo** (ver "Módulo futuro: CRM de Consultoría").
 - `PREGUNTAS-AL-EQUIPO.md` — preguntas abiertas al equipo.
 - `GUION-DEMO.md` — guion de 15 minutos para presentar al directorio.
 - `GUION-DEMO-PROTOTIPO.md` — guion del módulo Performance Clientes.

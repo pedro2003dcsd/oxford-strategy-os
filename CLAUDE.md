@@ -78,7 +78,15 @@ proyecto (módulos, migraciones, bugs, pendientes) NO va acá: vive en
   `key_results.cliente_asociado`, `okr_trimestral.okr_anual_id`, `interface
   Pilar`). Rompen código desplegado.
 - **El CRM de Consultoría es un módulo interno de PETERBELITY**, no una app
-  aparte. Antes de tocarlo, leer `PLANO-CRM-CONSULTORIA.md`.
+  aparte. **No es Oxford Growth CRM:** son productos distintos; no mezclar sus
+  requisitos, datos ni código.
+- **`PLANO-CRM-CONSULTORIA.md` es un documento privado** y queda fuera del repo
+  a propósito (está en `.gitignore`; el repo es público). **No versionarlo ni
+  copiar su contenido** a código, commits, PRs o documentos del repo.
+  - Antes de trabajar sobre el módulo CRM de Consultoría, **consultarlo** (lo
+    provee Pedro).
+  - **Si no tenés acceso al plano, no asumas sus requisitos:** frená y pedíselo
+    a Pedro.
 
 ## 7. Seguridad y permisos
 
