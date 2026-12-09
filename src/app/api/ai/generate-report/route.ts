@@ -54,6 +54,7 @@ export async function POST(request: Request) {
     .select(
       `*,
       hitos_kr ( * ),
+      check_ins ( count ),
       okr_trimestral (
         *,
         okr_anual ( *, pilares ( * ) )

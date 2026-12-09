@@ -25,7 +25,7 @@ import {
   UMBRAL_SCOPE_CREEP,
   type EstadoFinanciero,
 } from "@/lib/solop-logic";
-import { progresoPct } from "@/lib/kr-logic";
+import { progresoPct, type ConteoCheckIns } from "@/lib/kr-logic";
 import { TIPOS_CONTRATO } from "@/lib/types";
 import type { HitoKr, KeyResult, ProyectoSolop } from "@/lib/types";
 
@@ -405,7 +405,7 @@ export function SolopClient({
   krs,
 }: {
   proyectos: ProyectoSolop[];
-  krs: (KeyResult & { hitos_kr: HitoKr[] })[];
+  krs: (KeyResult & { hitos_kr: HitoKr[] } & ConteoCheckIns)[];
 }) {
   const [tipoFiltro, setTipoFiltro] = useState<"Todos" | "Fee" | "AdHoc">("Todos");
   const [estadoFiltro, setEstadoFiltro] = useState<"Todos" | EstadoFinanciero>("Todos");

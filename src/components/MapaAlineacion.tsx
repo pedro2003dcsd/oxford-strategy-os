@@ -18,7 +18,7 @@ import {
   vincularKr,
   vincularOkr,
 } from "@/app/(protected)/okrs/actions";
-import { progresoPct, resumenMedicionKr } from "@/lib/kr-logic";
+import { resumenMedicionKr, textoAvance, type ConteoCheckIns } from "@/lib/kr-logic";
 import { KrModal } from "@/components/KrModal";
 import { KrAnualModal } from "@/components/KrAnualModal";
 import { BorrarAnual } from "@/components/BorrarAnual";
@@ -41,7 +41,7 @@ import type {
   UsuarioAutorizado,
 } from "@/lib/types";
 
-type KrTrim = KeyResult & { hitos_kr: HitoKr[] };
+type KrTrim = KeyResult & { hitos_kr: HitoKr[] } & ConteoCheckIns;
 
 type Kind = "okrA" | "okrT" | "krA" | "krT";
 const familia = (k: Kind) => (k.startsWith("okr") ? "okr" : "kr");
@@ -1038,7 +1038,7 @@ export function MapaAlineacion({
                         </span>
                         <span className="min-w-0 flex-1 line-clamp-2 leading-snug">{kr.titulo}</span>
                         <SemaforoBadge estado={kr.estado_semaforo} compact />
-                        <span className="shrink-0 text-xs text-tenue" title={resumenMedicionKr(kr)}>Avance {progresoPct(kr)}%</span>
+                        <span className="shrink-0 text-xs text-tenue" title={resumenMedicionKr(kr)}>Avance {textoAvance(kr)}</span>
                         {puedeEditar && (
                           <KrModal
                             okrFijo={ot}

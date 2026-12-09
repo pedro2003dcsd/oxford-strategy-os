@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { MapaAlineacion } from "@/components/MapaAlineacion";
 import { perfilActual } from "@/lib/perfil";
+import type { ConteoCheckIns } from "@/lib/kr-logic";
 import type {
   Cliente,
   HitoKr,
@@ -37,7 +38,7 @@ export default async function OkrsPage() {
       .order("created_at", { ascending: true }),
     supabase
       .from("key_results")
-      .select("*, hitos_kr ( * )")
+      .select("*, hitos_kr ( * ), check_ins ( count )")
       .order("created_at", { ascending: true }),
     supabase.from("okr_alineacion").select("*"),
     supabase.from("kr_alineacion").select("*"),
@@ -64,7 +65,7 @@ export default async function OkrsPage() {
         okrsAnuales={(okrsAnuales ?? []) as OkrAnual[]}
         krsAnuales={(krsAnuales ?? []) as KrAnual[]}
         okrsTrimestrales={(okrsTrimestrales ?? []) as OkrTrimestral[]}
-        keyResults={(keyResults ?? []) as (KeyResult & { hitos_kr: HitoKr[] })[]}
+        keyResults={(keyResults ?? []) as (KeyResult & { hitos_kr: HitoKr[] } & ConteoCheckIns)[]}
         okrLinks={(okrLinks ?? []) as OkrAlineacion[]}
         krLinks={(krLinks ?? []) as KrAlineacion[]}
         personas={(personas ?? []) as UsuarioAutorizado[]}

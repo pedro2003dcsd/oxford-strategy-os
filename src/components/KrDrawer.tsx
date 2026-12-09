@@ -10,7 +10,7 @@ import {
   updateLinkTrabajo,
   type LinkTrabajoState,
 } from "@/app/(protected)/iniciativas/actions";
-import { formatValor, isKrCumplido, esDescendente, progresoPct, resumenMedicionKr } from "@/lib/kr-logic";
+import { formatValor, isKrCumplido, esDescendente, resumenMedicionKr, textoAvance } from "@/lib/kr-logic";
 import {
   advertenciaHoras,
   margenReal,
@@ -228,7 +228,7 @@ export function KrDrawer({
                 {resumenMedicionKr(kr)}
               </span>
             </div>
-            <p className="text-xs font-medium">Avance hacia la meta: {progresoPct(kr)}%</p>
+            <p className="text-xs font-medium">Avance hacia la meta: {textoAvance(kr)}</p>
             {kr.tipo_medicion !== "hitos" && esDescendente(kr) && (
               <p className="text-xs text-tenue">
                 Métrica descendente: arrancó en{" "}

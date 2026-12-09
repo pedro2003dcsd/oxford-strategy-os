@@ -5,7 +5,7 @@ import type {
   ProyectoSolop,
   Semaforo,
 } from "@/lib/types";
-import { formatValor, hasAlertaRentabilidad, progresoPct } from "@/lib/kr-logic";
+import { formatValor, hasAlertaRentabilidad, notaSinAvance, progresoPct } from "@/lib/kr-logic";
 import {
   margenReal,
   ratioHoras,
@@ -118,7 +118,10 @@ function progresoTexto(kr: KeyResultCompleto): string {
   if (kr.tipo_medicion === "hitos") {
     return `${kr.hitos_kr.filter((h) => h.cumplido).length}/${kr.hitos_kr.length} hitos`;
   }
-  return `${formatValor(kr.valor_actual, kr.tipo_medicion)} de ${formatValor(kr.valor_meta, kr.tipo_medicion)} (${progresoPct(kr)}%)`;
+  return (
+    notaSinAvance(kr) ??
+    `${formatValor(kr.valor_actual, kr.tipo_medicion)} de ${formatValor(kr.valor_meta, kr.tipo_medicion)} (${progresoPct(kr)}%)`
+  );
 }
 
 /** Foto del estado de la base en texto plano. Es el contexto que recibe Claude
