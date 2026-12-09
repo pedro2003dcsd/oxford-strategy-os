@@ -1,8 +1,8 @@
 # Estado del proyecto — PETERBELITY (repo/infra: oxford-strategy-os)
 
 _Última actualización: 8 de diciembre de 2026_ (relevado desde el historial de
-`main` y los PRs #1–#4 de GitHub; lo que depende de Supabase en la nube está
-marcado como **a confirmar**)
+`main` y los PRs #1–#4 de GitHub; la `0019` se verificó en el panel de
+Supabase el 09/12)
 
 Documento de traspaso: si empezás una conversación nueva con Claude sobre este
 proyecto, pedile que lea este archivo primero.
@@ -315,11 +315,13 @@ Pedro). Este entorno no tiene —ni debe tener— credenciales de producción.
 > **Estado de nube confirmado por Pedro / handoff al 21/09/2026: las migraciones
 > 0017 y 0018 ya fueron aplicadas en Supabase. NO volver a ejecutarlas.**
 >
-> **`0019`: A CONFIRMAR.** El PR #3 pedía aplicarla a mano *antes* del merge, y
-> el merge a `main` fue el 17/11/2026, pero desde este entorno no se puede
-> verificar si quedó aplicada en la nube. Si está aplicada, **no re-ejecutarla**.
-> (Si no lo estuviera, el código no rompe: sin `autor_id` simplemente no se
-> muestran los botones de editar/borrar.)
+> **`0019`: APLICADA en Supabase de producción** (verificado el 09/12/2026, solo
+> lectura, desde el panel de Supabase): `check_ins` tiene `autor_id`,
+> `valor_previo`, `semaforo_previo` y `editado_at`; existen
+> `usuario_actual_id`, `avance_finito`, `preparar_check_in`,
+> `check_in_corregible`, `editar_check_in` y `borrar_check_in`; y `check_ins`
+> quedó solo con las políticas de lectura (SELECT) e inserción (INSERT).
+> **NO volver a ejecutarla.**
 
 **FK / cascadas verificadas:** borrar un KR anual hace *cascade* sobre
 `kr_alineacion`; borrar un OKR anual hace *cascade* sobre
@@ -457,8 +459,8 @@ pedido expreso; preferir un commit nuevo antes que `amend`.
   botón manual de Check-in cubre el caso.
 - **Migraciones a mano en la nube, SQL primero, código después.**
 - **Números en formato AR** con la interpretación de decimales documentada.
-- **No re-ejecutar migraciones ya aplicadas** (0017, 0018 confirmadas; 0019
-  a confirmar).
+- **No re-ejecutar migraciones ya aplicadas** (0017, 0018 y 0019
+  confirmadas).
 - **No pasar credenciales de producción por este entorno.**
 - **No `npm audit fix --force`.**
 
