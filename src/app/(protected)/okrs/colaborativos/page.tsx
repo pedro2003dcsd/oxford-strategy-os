@@ -6,6 +6,7 @@ import { LeyendaEdicion } from "@/components/HistorialEdicion";
 import { ultimasEdiciones } from "@/lib/historial-server";
 import {
   numerarKrsPorObjetivo,
+  participacionPromedio,
   promedioAvance,
   resumenMedicionKr,
   textoAvance,
@@ -144,6 +145,7 @@ export default async function ColaborativosPage({
           {okrsVisibles.map((okr) => {
             const krs = krsPorOkr.get(okr.id) ?? [];
             const pct = avance(okr.id);
+            const { conAvance, total } = participacionPromedio(krs);
 
             return (
               <article
@@ -157,8 +159,18 @@ export default async function ColaborativosPage({
                       {okr.trimestre} {okr.anio} · rinde cuentas {okr.responsable}
                     </p>
                   </div>
-                  {pct !== null && (
-                    <span className="shrink-0 text-sm font-semibold">Avance promedio: {pct}%</span>
+                  {total > 0 && (
+                    <span
+                      className="shrink-0 text-right"
+                      title="Promedio simple de los KR con avance calculable. No entran los KR sin medición ni los que tienen la meta a definir."
+                    >
+                      <span className="block text-sm font-semibold">
+                        {pct !== null ? `Avance promedio: ${pct}%` : "Avance promedio: sin datos"}
+                      </span>
+                      <span className="block text-xs text-tenue">
+                        Calculado con {conAvance} de {total} KR
+                      </span>
+                    </span>
                   )}
                 </div>
 

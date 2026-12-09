@@ -132,12 +132,33 @@ export function promedioAvance(krs: readonly MedicionKr[]): number | null {
   return Math.round(valores.reduce((a, b) => a + b, 0) / valores.length);
 }
 
+/** Cuántos KR entran en el avance promedio (los que tienen avance
+ * calculable) sobre el total, para mostrarlo junto al promedio. */
+export function participacionPromedio(krs: readonly MedicionKr[]): {
+  conAvance: number;
+  total: number;
+} {
+  return {
+    conAvance: krs.filter((kr) => progresoPct(kr) !== null).length,
+    total: krs.length,
+  };
+}
+
+/** Valor registrado de un KR numérico. Sin ningún check-in, `valor_actual`
+ * es el 0 por defecto de la base, no una medición: se muestra "—". */
+export function valorActualTexto(
+  kr: Pick<KeyResult, "tipo_medicion" | "valor_actual"> & ConteoCheckIns
+): string {
+  if (kr.tipo_medicion !== "hitos" && totalCheckIns(kr) === 0) return "—";
+  return formatValor(kr.valor_actual, kr.tipo_medicion);
+}
+
 /** Misma lectura del valor actual y de la meta en todas las vistas. */
 export function resumenMedicionKr(kr: MedicionKr): string {
   if (kr.tipo_medicion === "hitos") {
     return `${kr.hitos_kr.filter((h) => h.cumplido).length} / ${kr.hitos_kr.length} hitos cumplidos`;
   }
-  return `${formatValor(kr.valor_actual, kr.tipo_medicion)} / ${formatValor(kr.valor_meta, kr.tipo_medicion)}`;
+  return `${valorActualTexto(kr)} / ${formatValor(kr.valor_meta, kr.tipo_medicion)}`;
 }
 
 /** Número de cada KR dentro de su objetivo (KR1, KR2...), por orden de

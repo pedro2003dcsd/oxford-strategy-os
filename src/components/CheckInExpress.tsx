@@ -9,7 +9,7 @@ import { submitCheckInExpress, type ExpressState } from "@/app/(protected)/check
 import { SemaforoBadge } from "@/components/SemaforoBadge";
 import { RentabilityBadge } from "@/components/RentabilityBadge";
 import { TrendChart } from "@/components/TrendChart";
-import { formatValor, progresoPct } from "@/lib/kr-logic";
+import { formatValor, progresoPct, valorActualTexto } from "@/lib/kr-logic";
 import {
   faltaParaCierre,
   linkWhatsApp,
@@ -469,7 +469,7 @@ export function CheckInExpress({
               />
             </div>
             <p className="text-xs text-tenue">
-              {formatValor(kr.valor_actual, kr.tipo_medicion)} /{" "}
+              {valorActualTexto(kr)} /{" "}
               {formatValor(kr.valor_meta, kr.tipo_medicion)}
             </p>
           </div>

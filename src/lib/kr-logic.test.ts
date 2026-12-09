@@ -3,10 +3,12 @@ import {
   estadoMedicionKr,
   isKrCumplido,
   notaSinAvance,
+  participacionPromedio,
   progresoPct,
   promedioAvance,
   resumenMedicionKr,
   textoAvance,
+  valorActualTexto,
 } from "./kr-logic";
 import type { KeyResult } from "./types";
 
@@ -133,5 +135,22 @@ describe("KR sin medición o con meta a definir", () => {
     expect(promedioAvance([medido, sinMedir, aDefinir])).toBe(40);
     expect(promedioAvance([sinMedir, aDefinir])).toBeNull();
     expect(promedioAvance([])).toBeNull();
+  });
+
+  it("sin check-ins el 0 por defecto no se muestra como valor registrado", () => {
+    const sinMedir = { ...base, valor_inicial: 53, valor_meta: 51, valor_actual: 0, check_ins: [{ count: 0 }] };
+    expect(valorActualTexto(sinMedir)).toBe("—");
+    expect(resumenMedicionKr(sinMedir)).toBe("— / 51");
+    const medidoEnCero = { ...sinMedir, check_ins: [{ count: 1 }] };
+    expect(valorActualTexto(medidoEnCero)).toBe("0");
+    expect(resumenMedicionKr(medidoEnCero)).toBe("0 / 51");
+  });
+
+  it("informa cuántos KR participan del promedio", () => {
+    const medido = { ...base, valor_inicial: 0, valor_meta: 100, valor_actual: 40 };
+    const sinMedir = { ...medido, check_ins: [{ count: 0 }] };
+    const aDefinir = { ...medido, valor_meta: 0 };
+    expect(participacionPromedio([medido, sinMedir, aDefinir])).toEqual({ conAvance: 1, total: 3 });
+    expect(participacionPromedio([])).toEqual({ conAvance: 0, total: 0 });
   });
 });
