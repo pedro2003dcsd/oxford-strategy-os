@@ -10,6 +10,7 @@ import {
   avanceValido,
   motivoCorreccionInvalida,
 } from "@/lib/checkin-logic";
+import { pctHitosCumplidos } from "@/lib/kr-logic";
 
 /** `actualizar` avisa que lo que se ve en pantalla quedó viejo (alguien
  * cargó o borró un check-in mientras tanto) y conviene refrescar. */
@@ -28,15 +29,29 @@ export async function addCheckIn(
   const estado = String(formData.get("estado_semaforo") ?? "");
   const comentario = String(formData.get("comentario_bloqueos") ?? "").trim();
 
-  const valor = avanceValido(valorRaw);
-
   if (!usuario) return { error: "Indicá quién hace el check-in." };
-  if (valor === null) return { error: MENSAJE_VALOR_INVALIDO };
   if (!["verde", "amarillo", "rojo"].includes(estado)) {
     return { error: "Elegí un semáforo." };
   }
 
   const supabase = await createClient();
+
+  // En un KR de hitos el valor no lo escribe nadie: es el % de hitos
+  // cumplidos en este momento, igual que en el check-in express. Así un
+  // número tipeado a mano no puede contradecir la lista de hitos.
+  const { data: kr, error: errorKr } = await supabase
+    .from("key_results")
+    .select("tipo_medicion, hitos_kr ( cumplido )")
+    .eq("id", krId)
+    .single();
+  if (errorKr || !kr) return { error: "No se encontró el KR." };
+
+  const valor =
+    kr.tipo_medicion === "hitos"
+      ? pctHitosCumplidos((kr.hitos_kr ?? []) as { cumplido: boolean }[])
+      : avanceValido(valorRaw);
+  if (valor === null) return { error: MENSAJE_VALOR_INVALIDO };
+
   const { error } = await supabase.from("check_ins").insert({
     kr_id: krId,
     usuario,

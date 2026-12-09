@@ -13,7 +13,16 @@ import { HistorialLista } from "@/components/HistorialEdicion";
 import { historialDe } from "@/lib/historial-server";
 import { perfilActual } from "@/lib/perfil";
 import { checkInCorregible, ultimoCheckIn } from "@/lib/checkin-logic";
-import { formatValor, hasAlertaRentabilidad, isKrCumplido } from "@/lib/kr-logic";
+import {
+  esDescendente,
+  formatValor,
+  hasAlertaRentabilidad,
+  isKrCumplido,
+  progresoPct,
+  resumenMedicionKr,
+  textoAvance,
+  textoCheckIn,
+} from "@/lib/kr-logic";
 
 export default async function KrDetailPage({
   params,
@@ -73,6 +82,8 @@ export default async function KrDetailPage({
   const alerta = hasAlertaRentabilidad(krCompleto);
   const cumplido = isKrCumplido(krCompleto);
   const okrTrim = krCompleto.okr_trimestral;
+  const esHitos = krCompleto.tipo_medicion === "hitos";
+  const avance = progresoPct(krCompleto);
 
   return (
     <div className="space-y-6">
@@ -93,6 +104,27 @@ export default async function KrDetailPage({
             <span className="rounded-full bg-linea px-2.5 py-1 text-xs font-medium">
               Cumplido
             </span>
+          )}
+        </div>
+        <div className="max-w-md space-y-1 pt-1">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-linea">
+            <div
+              className="h-full rounded-full bg-oxford"
+              style={{ width: `${avance ?? 0}%` }}
+            />
+          </div>
+          <p className="text-sm">
+            <span className="text-tenue">{esHitos ? "Medición: " : "Valor / meta: "}</span>
+            <span className="font-medium">{resumenMedicionKr(krCompleto)}</span>
+            <span className="text-tenue"> · </span>
+            <span className="font-medium">Avance hacia la meta: {textoAvance(krCompleto)}</span>
+          </p>
+          {!esHitos && esDescendente(krCompleto) && (
+            <p className="text-xs text-tenue">
+              Métrica descendente: arrancó en{" "}
+              {formatValor(krCompleto.valor_inicial, krCompleto.tipo_medicion)} y el
+              objetivo es bajarla.
+            </p>
           )}
         </div>
         {krCompleto.cliente_asociado && (
@@ -166,7 +198,7 @@ export default async function KrDetailPage({
                       <p className="text-sm">
                         <span className="font-medium">{c.usuario}</span>{" "}
                         <span className="text-tenue">
-                          registró {formatValor(c.valor_registrado, krCompleto.tipo_medicion)}
+                          {textoCheckIn(c.valor_registrado, krCompleto.tipo_medicion)}
                         </span>
                       </p>
                       {c.comentario_bloqueos && (
@@ -193,7 +225,11 @@ export default async function KrDetailPage({
         </div>
 
         <div className="space-y-6">
-          <CheckInForm krId={krCompleto.id} valorActual={krCompleto.valor_actual} />
+          <CheckInForm
+            krId={krCompleto.id}
+            valorActual={krCompleto.valor_actual}
+            esHitos={esHitos}
+          />
           <MargenForm
             krId={krCompleto.id}
             margenActual={krCompleto.margen_actual_pct}

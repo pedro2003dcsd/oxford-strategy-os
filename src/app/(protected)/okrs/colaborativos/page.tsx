@@ -6,6 +6,7 @@ import { LeyendaEdicion } from "@/components/HistorialEdicion";
 import { ultimasEdiciones } from "@/lib/historial-server";
 import {
   numerarKrsPorObjetivo,
+  ordenarKrsPorNumero,
   participacionPromedio,
   promedioAvance,
   resumenMedicionKr,
@@ -143,7 +144,7 @@ export default async function ColaborativosPage({
         ) : (
         <div className="space-y-4">
           {okrsVisibles.map((okr) => {
-            const krs = krsPorOkr.get(okr.id) ?? [];
+            const krs = ordenarKrsPorNumero(krsPorOkr.get(okr.id) ?? [], numeroKr);
             const pct = avance(okr.id);
             const { conAvance, total } = participacionPromedio(krs);
 

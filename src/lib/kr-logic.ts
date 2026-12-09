@@ -76,8 +76,7 @@ type MedicionKr = Pick<KeyResult, "tipo_medicion" | "valor_inicial" | "valor_met
  * esos KR no muestran porcentaje ni entran en promedios. */
 export function progresoPct(kr: MedicionKr): number | null {
   if (kr.tipo_medicion === "hitos") {
-    const total = kr.hitos_kr.length;
-    return total === 0 ? 0 : Math.round(100 * kr.hitos_kr.filter((h) => h.cumplido).length / total);
+    return pctHitosCumplidos(kr.hitos_kr);
   }
   if (estadoMedicionKr(kr) !== "medido") return null;
   const rango = kr.valor_meta - kr.valor_inicial;
@@ -98,6 +97,22 @@ export function formatValor(valor: number, tipo: KeyResult["tipo_medicion"]): st
     default:
       return `${valor}`;
   }
+}
+
+/** Qué dice el historial de un check-in. En un KR de hitos el número guardado
+ * no es confiable: el check-in express guarda el % de hitos cumplidos, pero
+ * antes la ficha dejaba tipear cualquier valor, y no hay forma de distinguir
+ * uno del otro. Por eso en hitos no se muestra número: el avance real se ve
+ * en la lista de hitos. */
+export function textoCheckIn(valor: number, tipo: KeyResult["tipo_medicion"]): string {
+  return tipo === "hitos" ? "hizo un check-in" : `registró ${formatValor(valor, tipo)}`;
+}
+
+/** % de hitos cumplidos, el mismo número que guarda un check-in de hitos. */
+export function pctHitosCumplidos(hitos: readonly Pick<HitoKr, "cumplido">[]): number {
+  return hitos.length === 0
+    ? 0
+    : Math.round((100 * hitos.filter((h) => h.cumplido).length) / hitos.length);
 }
 
 /** Avance listo para mostrar: "67%", "Sin medición" o "Meta a definir". */
@@ -186,4 +201,15 @@ export function numerarKrsPorObjetivo<
       .forEach((kr, i) => numero.set(kr.id, i + 1));
   }
   return numero;
+}
+
+/** Los KR de un objetivo en el orden de su número (KR1, KR2...), para que la
+ * lista no cambie de lugar después de un check-in. */
+export function ordenarKrsPorNumero<T extends { id: string }>(
+  krs: readonly T[],
+  numero: Map<string, number>
+): T[] {
+  return [...krs].sort(
+    (a, b) => (numero.get(a.id) ?? Infinity) - (numero.get(b.id) ?? Infinity)
+  );
 }
