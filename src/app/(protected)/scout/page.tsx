@@ -18,6 +18,7 @@ export default async function ScoutPage() {
         .select(
           `*,
           hitos_kr ( * ),
+          check_ins ( count ),
           iniciativas ( * ),
           okr_trimestral ( *, okr_anual ( *, pilares ( * ) ) )`
         )

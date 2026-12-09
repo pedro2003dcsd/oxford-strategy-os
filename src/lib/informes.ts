@@ -4,7 +4,7 @@ import type {
   KeyResultCompleto,
   ProyectoSolop,
 } from "@/lib/types";
-import { formatValor, hasAlertaRentabilidad } from "@/lib/kr-logic";
+import { formatValor, hasAlertaRentabilidad, notaSinAvance } from "@/lib/kr-logic";
 import { margenReal, ratioHoras, UMBRAL_SCOPE_CREEP } from "@/lib/solop-logic";
 
 export const TIPOS_REPORTE = [
@@ -82,7 +82,8 @@ export function resumirDatos(d: DatosInforme): string {
     const progreso =
       kr.tipo_medicion === "hitos"
         ? `${kr.hitos_kr.filter((h) => h.cumplido).length}/${kr.hitos_kr.length} hitos`
-        : `${formatValor(kr.valor_actual, kr.tipo_medicion)} de meta ${formatValor(kr.valor_meta, kr.tipo_medicion)} (arrancó en ${formatValor(kr.valor_inicial, kr.tipo_medicion)})`;
+        : notaSinAvance(kr) ??
+          `${formatValor(kr.valor_actual, kr.tipo_medicion)} de meta ${formatValor(kr.valor_meta, kr.tipo_medicion)} (arrancó en ${formatValor(kr.valor_inicial, kr.tipo_medicion)})`;
 
     lineas.push(
       `- [${kr.estado_semaforo.toUpperCase()}] "${kr.titulo}" · área ${kr.okr_trimestral?.area ?? "sin área"} · responsable ${kr.okr_trimestral?.responsable ?? "sin asignar"} · ${progreso}`

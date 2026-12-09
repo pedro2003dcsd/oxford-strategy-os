@@ -462,6 +462,10 @@ export interface OkrTrimestralConAncestros extends OkrTrimestral {
 export interface KeyResultCompleto extends KeyResult {
   hitos_kr: HitoKr[];
   okr_trimestral: OkrTrimestralConAncestros | null;
+  /** Conteo de check-ins (`check_ins ( count )` en el select). Distingue un
+   * KR sin medir de uno medido en 0. Toda consulta de KR que muestre avance
+   * tiene que pedirlo: si falta, el KR se lee como "Sin medición". */
+  check_ins: { count: number }[];
   /** Opcional: las consultas de Supabase se castean, así que no todas las
    * pantallas traen las iniciativas. Leerlas siempre con `?? []`. */
   iniciativas?: Iniciativa[];

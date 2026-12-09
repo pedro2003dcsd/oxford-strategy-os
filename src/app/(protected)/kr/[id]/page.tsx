@@ -20,6 +20,7 @@ import {
   isKrCumplido,
   progresoPct,
   resumenMedicionKr,
+  textoAvance,
   textoCheckIn,
 } from "@/lib/kr-logic";
 
@@ -36,6 +37,7 @@ export default async function KrDetailPage({
     .select(
       `*,
       hitos_kr ( * ),
+      check_ins ( count ),
       iniciativas ( * ),
       okr_trimestral (
         *,
@@ -108,14 +110,14 @@ export default async function KrDetailPage({
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-linea">
             <div
               className="h-full rounded-full bg-oxford"
-              style={{ width: `${avance}%` }}
+              style={{ width: `${avance ?? 0}%` }}
             />
           </div>
           <p className="text-sm">
             <span className="text-tenue">{esHitos ? "Medición: " : "Valor / meta: "}</span>
             <span className="font-medium">{resumenMedicionKr(krCompleto)}</span>
             <span className="text-tenue"> · </span>
-            <span className="font-medium">Avance hacia la meta: {avance}%</span>
+            <span className="font-medium">Avance hacia la meta: {textoAvance(krCompleto)}</span>
           </p>
           {!esHitos && esDescendente(krCompleto) && (
             <p className="text-xs text-tenue">

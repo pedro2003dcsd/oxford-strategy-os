@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
+  estadoMedicionKr,
+  isKrCumplido,
+  notaSinAvance,
   numerarKrsPorObjetivo,
   ordenarKrsPorNumero,
+  participacionPromedio,
   pctHitosCumplidos,
   progresoPct,
+  promedioAvance,
   resumenMedicionKr,
+  textoAvance,
   textoCheckIn,
+  valorActualTexto,
 } from "./kr-logic";
+import type { KeyResult } from "./types";
 
 const porcentaje = {
   tipo_medicion: "porcentaje" as const,
@@ -14,6 +22,7 @@ const porcentaje = {
   valor_meta: 80,
   valor_actual: 60,
   hitos_kr: [],
+  check_ins: [{ count: 2 }],
 };
 
 describe("medición y avance de KR", () => {
@@ -31,9 +40,9 @@ describe("medición y avance de KR", () => {
     expect(progresoPct({ ...porcentaje, valor_actual: 90 })).toBe(100);
   });
 
-  it("conserva la regla para punto inicial igual a la meta", () => {
-    expect(progresoPct({ ...porcentaje, valor_inicial: 80, valor_actual: 80 })).toBe(100);
-    expect(progresoPct({ ...porcentaje, valor_inicial: 80 })).toBe(0);
+  it("punto inicial igual a la meta: sin avance, aunque el actual la supere", () => {
+    expect(progresoPct({ ...porcentaje, valor_inicial: 80, valor_actual: 80 })).toBeNull();
+    expect(progresoPct({ ...porcentaje, valor_inicial: 80 })).toBeNull();
   });
 
   it("calcula hitos desde la lista, sin usar el valor numérico guardado", () => {
@@ -69,7 +78,7 @@ describe("medición y avance de KR", () => {
     // Caso real del bug: meta guardada 3 (o 1) y valor_actual 33 del check-in
     // express. La fórmula numérica daba 100%; la lista dice 1 de 3.
     const kr = { tipo_medicion: "hitos" as const, valor_inicial: 0, valor_meta: 3, valor_actual: 33,
-      hitos_kr: [{ cumplido: true }, { cumplido: false }, { cumplido: false }] };
+      check_ins: [{ count: 0 }], hitos_kr: [{ cumplido: true }, { cumplido: false }, { cumplido: false }] };
     expect(progresoPct(kr)).toBe(33);
     expect(progresoPct({ ...kr, valor_meta: 1 })).toBe(33);
     expect(resumenMedicionKr({ ...kr, hitos_kr: [] })).toBe("0 / 0 hitos cumplidos");
@@ -98,5 +107,79 @@ describe("orden de los KR dentro de un objetivo", () => {
     ];
     const numero = numerarKrsPorObjetivo(krs);
     expect(ordenarKrsPorNumero(krs, numero).map((k) => k.id)).toEqual(["a", "b", "c"]);
+  });
+});
+
+// Issue #8: KR al 100 % y "Cumplido" sin haber medido nada.
+describe("KR sin medición o con meta a definir", () => {
+  const base = {
+    ...porcentaje,
+    tipo_medicion: "numerico" as const,
+    margen_utilidad_esperado: 0,
+    margen_actual_pct: null,
+  } as unknown as KeyResult & { hitos_kr: []; check_ins: { count: number }[] };
+
+  it("meta igual al inicial (0 y 0) con un valor cargado: meta a definir, no 100 %", () => {
+    const kr = { ...base, valor_inicial: 0, valor_meta: 0, valor_actual: 50 };
+    expect(estadoMedicionKr(kr)).toBe("meta_a_definir");
+    expect(progresoPct(kr)).toBeNull();
+    expect(textoAvance(kr)).toBe("Meta a definir");
+    expect(isKrCumplido(kr)).toBe(false);
+    expect(notaSinAvance(kr)).toMatch(/^meta a definir/);
+  });
+
+  it("descendente sin check-ins: el 0 por defecto no cuenta como medición", () => {
+    const kr = { ...base, valor_inicial: 53, valor_meta: 51, valor_actual: 0, check_ins: [{ count: 0 }] };
+    expect(estadoMedicionKr(kr)).toBe("sin_medicion");
+    expect(progresoPct(kr)).toBeNull();
+    expect(textoAvance(kr)).toBe("Sin medición");
+    expect(isKrCumplido(kr)).toBe(false);
+    expect(notaSinAvance(kr)).toBe("sin check-ins todavía (meta 51)");
+  });
+
+  it("el mismo KR con un check-in en 0 sí está medido (y cumplido)", () => {
+    const kr = { ...base, valor_inicial: 53, valor_meta: 51, valor_actual: 0, check_ins: [{ count: 1 }] };
+    expect(estadoMedicionKr(kr)).toBe("medido");
+    expect(progresoPct(kr)).toBe(100);
+    expect(isKrCumplido(kr)).toBe(true);
+    expect(notaSinAvance(kr)).toBeNull();
+  });
+
+  it("sin el conteo de check-ins el KR se lee como sin medición, nunca como cumplido", () => {
+    const kr = { ...base, check_ins: [] };
+    expect(estadoMedicionKr(kr)).toBe("sin_medicion");
+  });
+
+  it("hitos no dependen de check-ins ni de la meta numérica", () => {
+    const kr = { ...base, tipo_medicion: "hitos" as const, valor_meta: 0, valor_inicial: 0,
+      check_ins: [{ count: 0 }], hitos_kr: [{ cumplido: true }] };
+    expect(estadoMedicionKr(kr)).toBe("medido");
+    expect(progresoPct(kr)).toBe(100);
+  });
+
+  it("el promedio del objetivo saltea los KR sin avance", () => {
+    const medido = { ...base, valor_inicial: 0, valor_meta: 100, valor_actual: 40 };
+    const sinMedir = { ...medido, check_ins: [{ count: 0 }] };
+    const aDefinir = { ...medido, valor_meta: 0 };
+    expect(promedioAvance([medido, sinMedir, aDefinir])).toBe(40);
+    expect(promedioAvance([sinMedir, aDefinir])).toBeNull();
+    expect(promedioAvance([])).toBeNull();
+  });
+
+  it("sin check-ins el 0 por defecto no se muestra como valor registrado", () => {
+    const sinMedir = { ...base, valor_inicial: 53, valor_meta: 51, valor_actual: 0, check_ins: [{ count: 0 }] };
+    expect(valorActualTexto(sinMedir)).toBe("—");
+    expect(resumenMedicionKr(sinMedir)).toBe("— / 51");
+    const medidoEnCero = { ...sinMedir, check_ins: [{ count: 1 }] };
+    expect(valorActualTexto(medidoEnCero)).toBe("0");
+    expect(resumenMedicionKr(medidoEnCero)).toBe("0 / 51");
+  });
+
+  it("informa cuántos KR participan del promedio", () => {
+    const medido = { ...base, valor_inicial: 0, valor_meta: 100, valor_actual: 40 };
+    const sinMedir = { ...medido, check_ins: [{ count: 0 }] };
+    const aDefinir = { ...medido, valor_meta: 0 };
+    expect(participacionPromedio([medido, sinMedir, aDefinir])).toEqual({ conAvance: 1, total: 3 });
+    expect(participacionPromedio([])).toEqual({ conAvance: 0, total: 0 });
   });
 });

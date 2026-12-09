@@ -13,7 +13,7 @@ import { SemaforoBadge } from "@/components/SemaforoBadge";
 import { RentabilityBadge } from "@/components/RentabilityBadge";
 import { Sparkline } from "@/components/Sparkline";
 import { Avatar } from "@/components/Avatar";
-import { formatValor, hasAlertaRentabilidad, progresoPct } from "@/lib/kr-logic";
+import { formatValor, hasAlertaRentabilidad, textoAvance, valorActualTexto } from "@/lib/kr-logic";
 import { generarResumenLom, generarResumenChat } from "@/lib/resumen-lom";
 import {
   areaPorResponsable,
@@ -528,11 +528,11 @@ export function LomClient({
                   <p className="pt-0.5 text-[11px] text-tenue">Últimas 4 semanas</p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="text-sm font-semibold">{progresoPct(kr)}%</p>
+                  <p className="text-sm font-semibold">{textoAvance(kr)}</p>
                   <p className="text-xs text-tenue">
                     {kr.tipo_medicion === "hitos"
                       ? `${kr.hitos_kr.filter((h) => h.cumplido).length}/${kr.hitos_kr.length} hitos`
-                      : `${formatValor(kr.valor_actual, kr.tipo_medicion)} / ${formatValor(kr.valor_meta, kr.tipo_medicion)}`}
+                      : `${valorActualTexto(kr)} / ${formatValor(kr.valor_meta, kr.tipo_medicion)}`}
                   </p>
                 </div>
               </div>

@@ -17,6 +17,7 @@ export default async function CheckInPage() {
     .select(
       `*,
       hitos_kr ( * ),
+      check_ins ( count ),
       iniciativas ( * ),
       okr_trimestral!inner (
         *,

@@ -11,6 +11,7 @@ import {
 } from "@/app/(protected)/okrs/actions";
 import { TIPOS_MEDICION } from "@/lib/types";
 import { formatearParaInput } from "@/lib/numeros";
+import { totalCheckIns, type ConteoCheckIns } from "@/lib/kr-logic";
 import type {
   Cliente,
   HitoKr,
@@ -56,7 +57,9 @@ export function KrModal({
   /** Cuando el alta sale de la fila de un objetivo, no hay nada que elegir. */
   okrFijo?: OkrTrimestral;
   clientes?: Cliente[];
-  kr?: KeyResult;
+  /** El conteo de check-ins es opcional: si viene y es 0, el valor actual
+   * es el 0 por defecto y no se muestra como medición. */
+  kr?: KeyResult & Partial<ConteoCheckIns>;
   hitos?: HitoKr[];
   triggerLabel: string;
   triggerClassName: string;
@@ -228,7 +231,12 @@ export function KrModal({
                     <input
                       type="number"
                       disabled
-                      value={kr?.valor_actual ?? 0}
+                      value={
+                        kr?.check_ins && totalCheckIns({ check_ins: kr.check_ins }) === 0
+                          ? ""
+                          : (kr?.valor_actual ?? 0)
+                      }
+                      placeholder="Sin medición"
                       title="Se actualiza con cada check-in"
                       className={clsx(inputClass, "opacity-50")}
                     />

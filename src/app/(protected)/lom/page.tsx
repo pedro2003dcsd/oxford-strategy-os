@@ -15,6 +15,7 @@ export default async function LomPage() {
     .select(
       `*,
       hitos_kr ( * ),
+      check_ins ( count ),
       iniciativas ( * ),
       okr_trimestral (
         *,
