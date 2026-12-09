@@ -62,10 +62,13 @@ export function formatValor(valor: number, tipo: KeyResult["tipo_medicion"]): st
   }
 }
 
-/** Cómo se lee el valor que guardó un check-in. En un KR de hitos ese número
- * es el % de hitos cumplidos al momento del check-in, no una cantidad. */
-export function formatValorRegistrado(valor: number, tipo: KeyResult["tipo_medicion"]): string {
-  return tipo === "hitos" ? `${valor}% de hitos cumplidos` : formatValor(valor, tipo);
+/** Qué dice el historial de un check-in. En un KR de hitos el número guardado
+ * no es confiable: el check-in express guarda el % de hitos cumplidos, pero
+ * antes la ficha dejaba tipear cualquier valor, y no hay forma de distinguir
+ * uno del otro. Por eso en hitos no se muestra número: el avance real se ve
+ * en la lista de hitos. */
+export function textoCheckIn(valor: number, tipo: KeyResult["tipo_medicion"]): string {
+  return tipo === "hitos" ? "hizo un check-in" : `registró ${formatValor(valor, tipo)}`;
 }
 
 /** % de hitos cumplidos, el mismo número que guarda un check-in de hitos. */

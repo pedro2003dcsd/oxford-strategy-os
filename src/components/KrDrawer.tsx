@@ -10,7 +10,7 @@ import {
   updateLinkTrabajo,
   type LinkTrabajoState,
 } from "@/app/(protected)/iniciativas/actions";
-import { formatValor, formatValorRegistrado, isKrCumplido, esDescendente, progresoPct, resumenMedicionKr } from "@/lib/kr-logic";
+import { formatValor, textoCheckIn, isKrCumplido, esDescendente, progresoPct, resumenMedicionKr } from "@/lib/kr-logic";
 import {
   advertenciaHoras,
   margenReal,
@@ -275,8 +275,7 @@ export function KrDrawer({
                       <span className="font-medium">{c.usuario}</span>
                       <span className="text-tenue">
                         {" "}
-                        registró{" "}
-                        {formatValorRegistrado(c.valor_registrado, kr.tipo_medicion)} ·{" "}
+                        {textoCheckIn(c.valor_registrado, kr.tipo_medicion)} ·{" "}
                         {new Date(c.creado_at).toLocaleDateString("es-AR")}
                       </span>
                     </p>

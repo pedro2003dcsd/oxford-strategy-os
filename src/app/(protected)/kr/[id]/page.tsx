@@ -16,11 +16,11 @@ import { checkInCorregible, ultimoCheckIn } from "@/lib/checkin-logic";
 import {
   esDescendente,
   formatValor,
-  formatValorRegistrado,
   hasAlertaRentabilidad,
   isKrCumplido,
   progresoPct,
   resumenMedicionKr,
+  textoCheckIn,
 } from "@/lib/kr-logic";
 
 export default async function KrDetailPage({
@@ -196,7 +196,7 @@ export default async function KrDetailPage({
                       <p className="text-sm">
                         <span className="font-medium">{c.usuario}</span>{" "}
                         <span className="text-tenue">
-                          registró {formatValorRegistrado(c.valor_registrado, krCompleto.tipo_medicion)}
+                          {textoCheckIn(c.valor_registrado, krCompleto.tipo_medicion)}
                         </span>
                       </p>
                       {c.comentario_bloqueos && (

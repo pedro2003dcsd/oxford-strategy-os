@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  formatValorRegistrado,
   numerarKrsPorObjetivo,
   ordenarKrsPorNumero,
   pctHitosCumplidos,
   progresoPct,
   resumenMedicionKr,
+  textoCheckIn,
 } from "./kr-logic";
 
 const porcentaje = {
@@ -77,9 +77,10 @@ describe("medición y avance de KR", () => {
 });
 
 describe("check-ins de KR de hitos", () => {
-  it("lee el valor guardado como % de hitos cumplidos", () => {
-    expect(formatValorRegistrado(67, "hitos")).toBe("67% de hitos cumplidos");
-    expect(formatValorRegistrado(67, "porcentaje")).toBe("67%");
+  it("no interpreta el número guardado en un check-in de hitos", () => {
+    expect(textoCheckIn(67, "hitos")).toBe("hizo un check-in");
+    expect(textoCheckIn(3, "hitos")).toBe("hizo un check-in");
+    expect(textoCheckIn(67, "porcentaje")).toBe("registró 67%");
   });
 
   it("calcula el % de hitos cumplidos", () => {
